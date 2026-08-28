@@ -10,9 +10,11 @@ import type { View, AppUser } from "../types";
 export function LoginPage({
   onNavigate,
   onLogin,
+  notice,
 }: {
   onNavigate: (v: View) => void;
   onLogin: (u: AppUser) => void;
+  notice?: string | null;
 }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -95,6 +97,12 @@ export function LoginPage({
           </div>
           */}
 
+          {notice && (
+            <p className="p-3 mb-4 bg-orange-500/10 border border-orange-500/20 text-orange-300 text-sm rounded-md">
+              {notice}
+            </p>
+          )}
+
           <form onSubmit={handleSubmit} className="space-y-4 mb-6">
             <div>
               <label className="text-xs font-mono text-muted-foreground block mb-1.5">E-MAIL</label>
@@ -145,7 +153,7 @@ export function LoginPage({
             |
             <button
               onClick={() => onNavigate("b2b-register")}
-              className="text-purple-400 hover:text-purple-300 transition-colors font-medium ml-2"
+              className="text-orange-400 hover:text-orange-300 transition-colors font-medium ml-2"
             >
               Para Empresas
             </button>

@@ -27,6 +27,7 @@ export default function App() {
   const [enrollCourse, setEnrollCourse] = useState<any>(null);
   const [activeEnrollmentId, setActiveEnrollmentId] = useState<number | null>(null);
   const [loadingUser, setLoadingUser] = useState(true);
+  const [authNotice, setAuthNotice] = useState<string | null>(null);
 
   useEffect(() => {
     const token = localStorage.getItem('jwt_token');
@@ -50,10 +51,13 @@ export default function App() {
   }, []);
 
   const handleEnroll = (course: (typeof COURSES)[0]) => {
-    if (!user) { setView("login"); return; }
+    if (!user) { setAuthNotice("Crie uma conta ou faça login para se matricular."); setView("login"); return; }
     setEnrollCourse(course);
   };
-  const handleLogin = (u: AppUser) => setUser(u);
+  const handleLogin = (u: AppUser) => { setAuthNotice(null); setUser(u); };
+  // Navigating away from the login screen for any reason (register, back to
+  // catalog, etc.) makes whatever notice sent the user there stale.
+  const go = (v: View) => { setAuthNotice(null); setView(v); };
   const handleLogout = () => { localStorage.removeItem('jwt_token'); setUser(null); setView("landing"); };
 
   if (loadingUser) {
@@ -62,19 +66,19 @@ export default function App() {
 
   const renderView = () => {
     switch (view) {
-      case "landing":    return <LandingPage onNavigate={setView} onEnroll={handleEnroll} />;
+      case "landing":    return <LandingPage onNavigate={go} onEnroll={handleEnroll} />;
       case "catalog":    return <CatalogPage onEnroll={handleEnroll} />;
-      case "classroom":  return <ClassroomPage enrollmentId={activeEnrollmentId} onNavigate={setView} />;
-      case "certificate":return <CertificatePage enrollmentId={activeEnrollmentId} onNavigate={setView} />;
+      case "classroom":  return <ClassroomPage enrollmentId={activeEnrollmentId} onNavigate={go} />;
+      case "certificate":return <CertificatePage enrollmentId={activeEnrollmentId} onNavigate={go} />;
       case "validate":   return <CertificateValidator />;
-      case "login":      return <LoginPage onNavigate={setView} onLogin={handleLogin} />;
-      case "register":   return <RegisterPage onNavigate={setView} onLogin={handleLogin} />;
-      case "b2b-register": return <B2BRegisterPage onNavigate={setView} onLogin={handleLogin} />;
-      case "b2b":        return user ? <B2BDashboard user={user} /> : <LoginPage onNavigate={setView} onLogin={handleLogin} />;
-      case "my-panel":   return user ? <MyPanel user={user} onNavigate={setView} onSelectEnrollment={setActiveEnrollmentId} /> : <LoginPage onNavigate={setView} onLogin={handleLogin} />;
-      case "my-certificates": return user ? <MyPanel user={user} onNavigate={setView} onSelectEnrollment={setActiveEnrollmentId} initialTab="completed" /> : <LoginPage onNavigate={setView} onLogin={handleLogin} />;
-      case "my-profile": return user ? <MyProfile user={user} onNavigate={setView} onUpdateUser={setUser} /> : <LoginPage onNavigate={setView} onLogin={handleLogin} />;
-      case "admin":      return <AdminPanel user={user} onNavigate={setView} onLogout={handleLogout} />;
+      case "login":      return <LoginPage onNavigate={go} onLogin={handleLogin} notice={authNotice} />;
+      case "register":   return <RegisterPage onNavigate={go} onLogin={handleLogin} />;
+      case "b2b-register": return <B2BRegisterPage onNavigate={go} onLogin={handleLogin} />;
+      case "b2b":        return user ? <B2BDashboard user={user} /> : <LoginPage onNavigate={go} onLogin={handleLogin} notice="Faça login para acessar o painel da sua empresa." />;
+      case "my-panel":   return user ? <MyPanel user={user} onNavigate={go} onSelectEnrollment={setActiveEnrollmentId} /> : <LoginPage onNavigate={go} onLogin={handleLogin} notice="Faça login para ver seu painel." />;
+      case "my-certificates": return user ? <MyPanel user={user} onNavigate={go} onSelectEnrollment={setActiveEnrollmentId} initialTab="completed" /> : <LoginPage onNavigate={go} onLogin={handleLogin} notice="Faça login para ver seus certificados." />;
+      case "my-profile": return user ? <MyProfile user={user} onNavigate={go} onUpdateUser={setUser} /> : <LoginPage onNavigate={go} onLogin={handleLogin} notice="Faça login para ver seu perfil." />;
+      case "admin":      return <AdminPanel user={user} onNavigate={go} onLogout={handleLogout} />;
     }
   };
 
@@ -82,7 +86,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-background text-foreground" style={{ fontFamily: "'Inter', sans-serif" }}>
-      <Nav view={view} user={user} onNavigate={setView} onLogout={handleLogout} />
+      <Nav view={view} user={user} onNavigate={go} onLogout={handleLogout} />
       <main>{renderView()}</main>
 
       {enrollCourse && (

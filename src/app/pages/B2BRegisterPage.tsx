@@ -76,7 +76,7 @@ export function B2BRegisterPage({
   return (
     <div className="min-h-screen bg-background flex flex-col md:flex-row">
       <div className="hidden md:flex md:w-1/2 relative items-center justify-center p-12 bg-[#120E0A]">
-        <div className="absolute inset-0 bg-gradient-to-br from-orange-500/10 to-purple-500/10" />
+        <div className="absolute inset-0 bg-gradient-to-br from-orange-500/10 to-transparent" />
         <div className="relative z-10 max-w-md text-center">
           <Building2 size={64} className="text-orange-400 mx-auto mb-6" />
           <h2 className="font-['Barlow_Condensed'] text-4xl font-black text-foreground leading-tight mb-4">
