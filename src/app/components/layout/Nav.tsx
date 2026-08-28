@@ -6,6 +6,7 @@ import {
 } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { UserAvatar } from "../ui/UserAvatar";
+import { BrandMark, BrandWordmark } from "../ui/BrandMark";
 import type { View, AppUser } from "../../types";
 
 export function Nav({
@@ -31,19 +32,15 @@ export function Nav({
   ];
 
   return (
-    <nav className="sticky top-0 z-50 bg-[#090D18]/95 backdrop-blur border-b border-border">
+    <nav className="sticky top-0 z-50 bg-[#120E0A]/95 backdrop-blur border-b border-border">
       <div className="max-w-7xl mx-auto px-6 h-14 flex items-center justify-between gap-6">
         {/* Logo */}
         <button
           onClick={() => onNavigate("landing")}
           className="flex items-center gap-2 shrink-0"
         >
-          <div className="w-7 h-7 bg-amber-400 rounded flex items-center justify-center">
-            <Shield size={15} className="text-[#090D18]" />
-          </div>
-          <span className="font-['Barlow_Condensed'] text-xl font-bold text-foreground tracking-wide">
-            SafeTrain
-          </span>
+          <BrandMark size="md" />
+          <BrandWordmark className="text-xl text-foreground" />
         </button>
 
         {/* Desktop links */}
@@ -55,7 +52,7 @@ export function Nav({
               className={cn(
                 "px-4 py-1.5 text-sm rounded-md transition-colors",
                 view === l.view
-                  ? "bg-amber-500/10 text-amber-400"
+                  ? "bg-orange-500/10 text-orange-400"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
@@ -73,7 +70,7 @@ export function Nav({
                 className={cn(
                   "px-4 py-1.5 text-sm font-semibold rounded-md transition-colors border",
                   view === "my-panel"
-                    ? "bg-amber-500/10 border-amber-500/30 text-amber-400"
+                    ? "bg-orange-500/10 border-orange-500/30 text-orange-400"
                     : "bg-white/5 hover:bg-white/10 border-white/10 text-foreground"
                 )}
               >
@@ -122,7 +119,7 @@ export function Nav({
                           onClick={() => { onNavigate("admin"); setUserMenuOpen(false); }}
                           className="w-full text-left px-4 py-2.5 text-sm text-foreground hover:bg-white/5 transition-colors flex items-center gap-2.5"
                         >
-                          <Shield size={14} className="text-amber-400" /> Painel Admin
+                          <Shield size={14} className="text-orange-400" /> Painel Admin
                         </button>
                       )}
                     </div>
@@ -148,7 +145,7 @@ export function Nav({
               </button>
               <button
                 onClick={() => onNavigate("register")}
-                className="px-4 py-1.5 bg-amber-500 hover:bg-amber-400 text-[#090D18] text-sm font-semibold rounded-md transition-colors"
+                className="px-4 py-1.5 bg-orange-500 hover:bg-orange-400 text-[#120E0A] text-sm font-semibold rounded-md transition-colors"
               >
                 Começar
               </button>
@@ -167,7 +164,7 @@ export function Nav({
 
       {/* Mobile menu */}
       {mobileOpen && (
-        <div className="md:hidden border-t border-border bg-[#090D18] px-6 py-4 space-y-1">
+        <div className="md:hidden border-t border-border bg-[#120E0A] px-6 py-4 space-y-1">
           {links.map((l) => (
             <button
               key={l.view}
@@ -175,7 +172,7 @@ export function Nav({
               className={cn(
                 "w-full text-left px-4 py-2.5 text-sm rounded-md transition-colors",
                 view === l.view
-                  ? "bg-amber-500/10 text-amber-400"
+                  ? "bg-orange-500/10 text-orange-400"
                   : "text-muted-foreground hover:text-foreground"
               )}
             >
@@ -208,7 +205,7 @@ export function Nav({
                 </button>
                 <button
                   onClick={() => { onNavigate("register"); setMobileOpen(false); }}
-                  className="w-full text-left px-4 py-2.5 text-sm text-amber-400"
+                  className="w-full text-left px-4 py-2.5 text-sm text-orange-400"
                 >
                   Cadastrar-se
                 </button>

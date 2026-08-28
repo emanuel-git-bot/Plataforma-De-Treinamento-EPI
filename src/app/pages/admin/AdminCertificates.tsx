@@ -50,7 +50,7 @@ export function AdminCertificates() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar por aluno ou ID..."
-            className="w-full bg-card border border-border rounded-md pl-9 pr-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-amber-500/50"
+            className="w-full bg-card border border-border rounded-md pl-9 pr-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-orange-500/50"
           />
         </div>
         <div className="flex gap-1 bg-muted rounded-md p-1">

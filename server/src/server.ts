@@ -39,7 +39,7 @@ app.route('/', ecommerceRoutes);
 app.route('/', webhookRoutes);
 
 app.get('/health', (c) => {
-  return c.json({ status: 'ok', message: 'SafeTrain API is running on Cloudflare Workers (Hono)' });
+  return c.json({ status: 'ok', message: 'riscozero-api is running on Cloudflare Workers (Hono)' });
 });
 
 export default app;

@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { ShieldCheck, ShieldAlert, BookOpen, Clock, Calendar, Search } from 'lucide-react';
 import { publicApiFetch } from '../../lib/api';
+import { BrandMark } from '../components/ui/BrandMark';
 
 // For this specific public unauthenticated endpoint, we might want a direct fetch
 // as apiFetch injects the auth token, which might be missing or expired.
 // But we can just use native fetch to be safe.
 const fetchValidation = async (code: string) => {
-  const res = await fetch(`http://localhost:3333/validar/${code}`);
+  const res = await fetch(`https://riscozero-api.safetrain2026.workers.dev/validar/${code}`);
   if (!res.ok && res.status !== 404) throw new Error('Falha na conexão');
   return res.json();
 };
@@ -46,18 +47,18 @@ export function ValidarCertificado() {
   };
 
   return (
-    <div className="min-h-screen bg-[#090D18] flex flex-col items-center justify-center p-6 text-foreground font-sans">
+    <div className="min-h-screen bg-[#120E0A] flex flex-col items-center justify-center p-6 text-foreground font-sans">
       <div className="w-full max-w-lg">
         {/* Header */}
         <div className="text-center mb-10">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-amber-400 rounded-2xl shadow-lg shadow-amber-400/20 mb-6">
-            <ShieldCheck size={32} className="text-[#090D18]" />
+          <div className="inline-flex items-center justify-center mb-6">
+            <BrandMark size="xl" />
           </div>
           <h1 className="font-['Barlow_Condensed'] text-4xl font-bold text-white mb-3">
             Validação de Certificado
           </h1>
           <p className="text-muted-foreground text-sm max-w-sm mx-auto leading-relaxed">
-            Digite o código único presente no certificado para verificar sua autenticidade no sistema SafeTrain.
+            Digite o código único presente no certificado para verificar sua autenticidade no sistema riscØ.
           </p>
         </div>
 
@@ -71,12 +72,12 @@ export function ValidarCertificado() {
             value={code}
             onChange={(e) => setCode(e.target.value.toUpperCase())}
             placeholder="Ex: CERT-17234..."
-            className="w-full h-14 bg-white/5 border border-white/10 rounded-xl pl-12 pr-32 text-lg text-white placeholder:text-muted-foreground focus:outline-none focus:border-amber-400/50 transition-colors"
+            className="w-full h-14 bg-white/5 border border-white/10 rounded-xl pl-12 pr-32 text-lg text-white placeholder:text-muted-foreground focus:outline-none focus:border-orange-400/50 transition-colors"
           />
           <button
             type="submit"
             disabled={loading || !code.trim()}
-            className="absolute inset-y-2 right-2 px-6 bg-amber-400 hover:bg-amber-500 disabled:opacity-50 disabled:hover:bg-amber-400 text-[#090D18] font-bold rounded-lg transition-colors"
+            className="absolute inset-y-2 right-2 px-6 bg-orange-400 hover:bg-orange-500 disabled:opacity-50 disabled:hover:bg-orange-400 text-[#120E0A] font-bold rounded-lg transition-colors"
           >
             {loading ? 'Buscando...' : 'Validar'}
           </button>

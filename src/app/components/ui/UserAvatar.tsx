@@ -27,7 +27,7 @@ export function UserAvatar({
   return (
     <div
       className={cn(
-        "rounded-full bg-gradient-to-br from-amber-500/25 to-amber-600/40 flex items-center justify-center text-amber-400 font-bold shrink-0",
+        "rounded-full bg-gradient-to-br from-orange-500/25 to-orange-600/40 flex items-center justify-center text-orange-400 font-bold shrink-0",
         SIZE_STYLES[size]
       )}
     >

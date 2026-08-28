@@ -17,7 +17,7 @@ export const authenticate = createMiddleware<{ Bindings: Bindings, Variables: { 
   const token = authHeader.split(' ')[1];
   let payload;
   try {
-    payload = await verify(token, c.env.JWT_SECRET || 'supersecret', 'HS256');
+    payload = await verify(token, c.env.JWT_SECRET, 'HS256');
   } catch (e: any) {
     return c.json({ error: 'Invalid token', details: e.message }, 401);
   }

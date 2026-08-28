@@ -79,7 +79,7 @@ export function MyProfile({
       </button>
 
       <div className="flex items-center gap-3 mb-8">
-        <div className="w-10 h-10 bg-amber-500/10 rounded-lg flex items-center justify-center text-amber-400 border border-amber-500/20">
+        <div className="w-10 h-10 bg-orange-500/10 rounded-lg flex items-center justify-center text-orange-400 border border-orange-500/20">
           <UserIcon size={20} />
         </div>
         <div>
@@ -92,7 +92,7 @@ export function MyProfile({
         {/* Info */}
         <div className="bg-card border border-border rounded-lg p-6">
           <h2 className="text-lg font-medium text-foreground mb-6 flex items-center gap-2">
-            <UserIcon size={18} className="text-amber-400" />
+            <UserIcon size={18} className="text-orange-400" />
             Dados Pessoais
           </h2>
           
@@ -106,7 +106,7 @@ export function MyProfile({
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full bg-muted border border-border rounded-md px-4 py-2.5 text-sm text-foreground focus:outline-none focus:border-amber-500/50"
+                className="w-full bg-muted border border-border rounded-md px-4 py-2.5 text-sm text-foreground focus:outline-none focus:border-orange-500/50"
               />
             </div>
             <div>
@@ -115,7 +115,7 @@ export function MyProfile({
                 value={cpf}
                 onChange={(e) => setCpf(formatCPF(e.target.value))}
                 placeholder="000.000.000-00"
-                className="w-full bg-muted border border-border rounded-md px-4 py-2.5 text-sm text-foreground focus:outline-none focus:border-amber-500/50"
+                className="w-full bg-muted border border-border rounded-md px-4 py-2.5 text-sm text-foreground focus:outline-none focus:border-orange-500/50"
               />
             </div>
             <div>
@@ -124,7 +124,7 @@ export function MyProfile({
                 value={phone}
                 onChange={(e) => setPhone(formatPhone(e.target.value))}
                 placeholder="(00) 00000-0000"
-                className="w-full bg-muted border border-border rounded-md px-4 py-2.5 text-sm text-foreground focus:outline-none focus:border-amber-500/50"
+                className="w-full bg-muted border border-border rounded-md px-4 py-2.5 text-sm text-foreground focus:outline-none focus:border-orange-500/50"
               />
             </div>
             <div>
@@ -138,7 +138,7 @@ export function MyProfile({
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-2.5 mt-2 bg-amber-500 hover:bg-amber-400 disabled:opacity-60 text-[#090D18] font-semibold rounded-md transition-colors flex items-center justify-center gap-2"
+              className="w-full py-2.5 mt-2 bg-orange-500 hover:bg-orange-400 disabled:opacity-60 text-[#120E0A] font-semibold rounded-md transition-colors flex items-center justify-center gap-2"
             >
               {loading && <Loader2 className="animate-spin" size={16} />}
               Salvar Alterações
@@ -165,7 +165,7 @@ export function MyProfile({
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 placeholder="Sua senha atual"
-                className="w-full bg-muted border border-border rounded-md px-4 py-2.5 text-sm text-foreground focus:outline-none focus:border-amber-500/50"
+                className="w-full bg-muted border border-border rounded-md px-4 py-2.5 text-sm text-foreground focus:outline-none focus:border-orange-500/50"
               />
             </div>
             <div>
@@ -173,10 +173,11 @@ export function MyProfile({
               <input
                 type="password"
                 required
+                minLength={8}
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="Mín. 8 caracteres"
-                className="w-full bg-muted border border-border rounded-md px-4 py-2.5 text-sm text-foreground focus:outline-none focus:border-amber-500/50"
+                className="w-full bg-muted border border-border rounded-md px-4 py-2.5 text-sm text-foreground focus:outline-none focus:border-orange-500/50"
               />
             </div>
             <button

@@ -65,7 +65,7 @@ export function AdminCoupons() {
         </div>
         <button
           onClick={() => setShowModal(true)}
-          className="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-[#090D18] font-semibold rounded-md transition-colors flex items-center gap-2"
+          className="px-4 py-2 bg-orange-500 hover:bg-orange-400 text-[#120E0A] font-semibold rounded-md transition-colors flex items-center gap-2"
         >
           <Plus size={16} /> Novo Cupom
         </button>
@@ -84,7 +84,7 @@ export function AdminCoupons() {
           <tbody>
             {coupons.map((c) => (
               <tr key={c.id} className="border-b border-border last:border-0 hover:bg-white/[0.02] transition-colors">
-                <td className="px-5 py-4 font-mono font-bold text-amber-400">{c.code}</td>
+                <td className="px-5 py-4 font-mono font-bold text-orange-400">{c.code}</td>
                 <td className="px-5 py-4">{c.discountPercent}%</td>
                 <td className="px-5 py-4 text-muted-foreground">
                   {c.usedCount} / {c.maxUses || "Ilimitado"}
@@ -121,7 +121,7 @@ export function AdminCoupons() {
                   value={code}
                   onChange={(e) => setCode(e.target.value)}
                   placeholder="Ex: PROMO20"
-                  className="w-full bg-muted border border-border rounded-md px-3 py-2 text-sm text-foreground focus:outline-none focus:border-amber-500/50"
+                  className="w-full bg-muted border border-border rounded-md px-3 py-2 text-sm text-foreground focus:outline-none focus:border-orange-500/50"
                 />
               </div>
               <div>
@@ -134,7 +134,7 @@ export function AdminCoupons() {
                   value={discountPercent}
                   onChange={(e) => setDiscountPercent(e.target.value)}
                   placeholder="Ex: 20"
-                  className="w-full bg-muted border border-border rounded-md px-3 py-2 text-sm text-foreground focus:outline-none focus:border-amber-500/50"
+                  className="w-full bg-muted border border-border rounded-md px-3 py-2 text-sm text-foreground focus:outline-none focus:border-orange-500/50"
                 />
               </div>
               <div>
@@ -145,7 +145,7 @@ export function AdminCoupons() {
                   value={maxUses}
                   onChange={(e) => setMaxUses(e.target.value)}
                   placeholder="Ex: 100"
-                  className="w-full bg-muted border border-border rounded-md px-3 py-2 text-sm text-foreground focus:outline-none focus:border-amber-500/50"
+                  className="w-full bg-muted border border-border rounded-md px-3 py-2 text-sm text-foreground focus:outline-none focus:border-orange-500/50"
                 />
               </div>
               <div className="flex gap-2 justify-end pt-4">
@@ -159,7 +159,7 @@ export function AdminCoupons() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-[#090D18] text-sm font-bold rounded-md transition-colors"
+                  className="px-4 py-2 bg-orange-500 hover:bg-orange-400 text-[#120E0A] text-sm font-bold rounded-md transition-colors"
                 >
                   {loading ? "Criando..." : "Criar Cupom"}
                 </button>

@@ -133,7 +133,7 @@ export function ClassroomPage({ enrollmentId, onNavigate }: { enrollmentId?: num
     }
   };
 
-  if (loading) return <div className="p-12 text-center"><Loader2 className="animate-spin mx-auto text-amber-400" /></div>;
+  if (loading) return <div className="p-12 text-center"><Loader2 className="animate-spin mx-auto text-orange-400" /></div>;
   if (!enrollment || !course || !currentMod) return <div className="p-12 text-center">Matrícula não encontrada.</div>;
 
   const timePercent = requiredTime > 0 ? Math.min(Math.round((screenTime / requiredTime) * 100), 100) : 100;
@@ -186,9 +186,9 @@ export function ClassroomPage({ enrollmentId, onNavigate }: { enrollmentId?: num
                   <div className="absolute inset-0 flex items-center justify-center z-10 bg-black/20">
                     <button
                       onClick={() => setPlaying(true)}
-                      className="w-16 h-16 rounded-full bg-amber-500 hover:bg-amber-400 flex items-center justify-center transition-all hover:scale-110 shadow-lg shadow-amber-500/30"
+                      className="w-16 h-16 rounded-full bg-orange-500 hover:bg-orange-400 flex items-center justify-center transition-all hover:scale-110 shadow-lg shadow-orange-500/30"
                     >
-                      <Play size={22} className="text-[#090D18] ml-1" />
+                      <Play size={22} className="text-[#120E0A] ml-1" />
                     </button>
                   </div>
                 )}
@@ -196,7 +196,7 @@ export function ClassroomPage({ enrollmentId, onNavigate }: { enrollmentId?: num
                 {!playing && (
                   <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 to-transparent px-4 pb-3 pt-8 pointer-events-none">
                     <div className="w-full bg-white/20 rounded-full h-1 mb-3">
-                      <div className="bg-amber-400 h-1 rounded-full transition-all" style={{ width: `${progress}%` }} />
+                      <div className="bg-orange-400 h-1 rounded-full transition-all" style={{ width: `${progress}%` }} />
                     </div>
                     <div className="flex items-center gap-3 text-white text-sm">
                       <button>
@@ -216,7 +216,7 @@ export function ClassroomPage({ enrollmentId, onNavigate }: { enrollmentId?: num
               <div className="bg-card border border-border rounded-lg p-4 mb-6">
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-2 text-sm">
-                    <Clock size={14} className="text-amber-400" />
+                    <Clock size={14} className="text-orange-400" />
                     <span className="text-foreground font-medium">Tempo mínimo de tela</span>
                     {playing && (
                       <span className="flex items-center gap-1 text-xs text-emerald-400 font-mono">
@@ -229,7 +229,7 @@ export function ClassroomPage({ enrollmentId, onNavigate }: { enrollmentId?: num
                   </span>
                 </div>
                 <div className="w-full bg-muted rounded-full h-2">
-                  <div className={cn("h-2 rounded-full transition-all", timePercent >= 100 ? "bg-emerald-400" : "bg-amber-400")} style={{ width: `${timePercent}%` }} />
+                  <div className={cn("h-2 rounded-full transition-all", timePercent >= 100 ? "bg-emerald-400" : "bg-orange-400")} style={{ width: `${timePercent}%` }} />
                 </div>
                 <p className="text-xs text-muted-foreground mt-2">
                   {timePercent >= 100
@@ -241,7 +241,7 @@ export function ClassroomPage({ enrollmentId, onNavigate }: { enrollmentId?: num
               {isModuleCompleted && (
                 <button
                   onClick={handleNextModule}
-                  className="w-full py-3 bg-amber-500 hover:bg-amber-400 text-[#090D18] font-semibold rounded-md transition-colors flex items-center justify-center gap-2"
+                  className="w-full py-3 bg-orange-500 hover:bg-orange-400 text-[#120E0A] font-semibold rounded-md transition-colors flex items-center justify-center gap-2"
                 >
                   Continuar
                 </button>
@@ -267,8 +267,8 @@ export function ClassroomPage({ enrollmentId, onNavigate }: { enrollmentId?: num
                         <div className="space-y-2">
                           {q.options.map((opt: string, oi: number) => (
                              <label key={oi} className="flex items-center gap-3 p-3 rounded-md cursor-pointer hover:bg-white/5 transition-colors group">
-                               <div className={cn("w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors", quizAnswers[qi] === oi ? "border-amber-400 bg-amber-400" : "border-muted-foreground")}>
-                                 {quizAnswers[qi] === oi && <div className="w-1.5 h-1.5 rounded-full bg-[#090D18]" />}
+                               <div className={cn("w-4 h-4 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors", quizAnswers[qi] === oi ? "border-orange-400 bg-orange-400" : "border-muted-foreground")}>
+                                 {quizAnswers[qi] === oi && <div className="w-1.5 h-1.5 rounded-full bg-[#120E0A]" />}
                                </div>
                                <span className="text-sm text-slate-300">{opt}</span>
                                <input type="radio" className="sr-only" name={`q${qi}`} onChange={() => setQuizAnswers(a => ({ ...a, [qi]: oi }))} />
@@ -280,7 +280,7 @@ export function ClassroomPage({ enrollmentId, onNavigate }: { enrollmentId?: num
                    <button
                      onClick={submitQuiz}
                      disabled={Object.keys(quizAnswers).length < parsedQuestions.length || submittingQuiz}
-                     className="w-full py-3 bg-amber-500 hover:bg-amber-400 disabled:opacity-40 disabled:cursor-not-allowed text-[#090D18] font-semibold rounded-md transition-colors flex items-center justify-center gap-2"
+                     className="w-full py-3 bg-orange-500 hover:bg-orange-400 disabled:opacity-40 disabled:cursor-not-allowed text-[#120E0A] font-semibold rounded-md transition-colors flex items-center justify-center gap-2"
                    >
                      {submittingQuiz ? <Loader2 className="animate-spin" size={16}/> : null} Enviar Respostas
                    </button>
@@ -292,7 +292,7 @@ export function ClassroomPage({ enrollmentId, onNavigate }: { enrollmentId?: num
                         <CheckCircle2 size={48} className="text-emerald-400 mx-auto mb-4" />
                         <h2 className="font-['Barlow_Condensed'] text-3xl font-bold text-foreground mb-2">Aprovado!</h2>
                         <p className="text-emerald-400 font-mono text-sm mb-6">Nota Final: {finalScore}%</p>
-                        <button onClick={handleNextModule} className="px-6 py-3 bg-amber-500 hover:bg-amber-400 text-[#090D18] font-semibold rounded-md transition-colors flex items-center gap-2 mx-auto">
+                        <button onClick={handleNextModule} className="px-6 py-3 bg-orange-500 hover:bg-orange-400 text-[#120E0A] font-semibold rounded-md transition-colors flex items-center gap-2 mx-auto">
                            Continuar <SkipForward size={16} />
                         </button>
                       </>
@@ -325,11 +325,11 @@ export function ClassroomPage({ enrollmentId, onNavigate }: { enrollmentId?: num
                   onClick={() => { if(!isLocked) setCurrentModuleIndex(i); }}
                   className={cn(
                     "w-full text-left p-4 rounded-lg border transition-all flex items-center gap-3",
-                    i === currentModuleIndex ? "bg-amber-500/10 border-amber-500/30" : 
+                    i === currentModuleIndex ? "bg-orange-500/10 border-orange-500/30" : 
                     isLocked ? "bg-card border-border opacity-40 cursor-not-allowed" : "bg-card border-border hover:border-white/15"
                   )}
                 >
-                  <div className={cn("w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-xs font-mono font-bold", isComp ? "bg-emerald-500/20 text-emerald-400" : i === currentModuleIndex ? "bg-amber-500/20 text-amber-400" : "bg-muted text-muted-foreground")}>
+                  <div className={cn("w-8 h-8 rounded-full flex items-center justify-center shrink-0 text-xs font-mono font-bold", isComp ? "bg-emerald-500/20 text-emerald-400" : i === currentModuleIndex ? "bg-orange-500/20 text-orange-400" : "bg-muted text-muted-foreground")}>
                     {isComp ? <CheckCircle2 size={14} /> : i + 1}
                   </div>
                   <div className="flex-1 min-w-0">

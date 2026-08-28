@@ -1,8 +1,9 @@
 // ─── App — Root Router ────────────────────────────────────────────────────────
 
 import { useState, useEffect } from "react";
-import { Shield, QrCode } from "lucide-react";
+import { QrCode } from "lucide-react";
 import { Nav } from "./components/layout/Nav";
+import { BrandMark, BrandWordmark } from "./components/ui/BrandMark";
 import { EnrollModal } from "./components/modals/EnrollModal";
 import { LandingPage } from "./pages/LandingPage";
 import { CatalogPage } from "./pages/CatalogPage";
@@ -100,19 +101,17 @@ export default function App() {
         <footer className="border-t border-border py-8 mt-4">
           <div className="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-2">
-              <div className="w-5 h-5 bg-amber-400 rounded flex items-center justify-center">
-                <Shield size={11} className="text-[#090D18]" />
-              </div>
-              <span className="font-['Barlow_Condensed'] font-bold text-foreground">SafeTrain</span>
+              <BrandMark size="sm" />
+              <BrandWordmark className="text-base text-foreground" />
               <span className="text-muted-foreground text-xs font-mono">© 2024</span>
             </div>
             <div className="flex gap-5 text-xs text-muted-foreground">
-              <span className="hover:text-foreground cursor-pointer transition-colors">Termos de Uso</span>
-              <span className="hover:text-foreground cursor-pointer transition-colors">Privacidade</span>
+              <a href="/legal/termos-de-uso.html" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors">Termos de Uso</a>
+              <a href="/legal/termo-consentimento-privacidade.pdf" target="_blank" rel="noopener noreferrer" className="hover:text-foreground transition-colors">Privacidade</a>
               <span className="hover:text-foreground cursor-pointer transition-colors">Suporte</span>
               <button
                 onClick={() => setView("validate")}
-                className="text-amber-400 hover:text-amber-300 transition-colors flex items-center gap-1"
+                className="text-orange-400 hover:text-orange-300 transition-colors flex items-center gap-1"
               >
                 <QrCode size={11} /> Verificar certificado
               </button>

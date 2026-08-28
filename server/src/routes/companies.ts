@@ -5,10 +5,19 @@ import { Bindings } from '../server.js';
 
 export const companyRoutes = new Hono<{ Bindings: Bindings, Variables: { user: UserPayload } }>();
 
-// All company routes seem to require authentication since they were using a preValidation hook
-companyRoutes.use('*', authenticate);
+// Every /companies/:id/* route below acts on one company's data (vouchers, students,
+// purchases). Without this check, any authenticated user could pass any company's id
+// and read or modify a different company's data. Admins may act on any company.
+function assertOwnCompany(jwtUser: UserPayload, id: string) {
+  if (jwtUser.role === 'admin') return true;
+  return jwtUser.companyId === Number(id);
+}
 
-companyRoutes.post('/companies', async (c) => {
+// Not called by the frontend (registration creates companies internally) and unused
+// enough to spam-create rows for any logged-in user; restrict to admin.
+companyRoutes.post('/companies', authenticate, async (c) => {
+  const jwtUser = c.get('user');
+  if (jwtUser.role !== 'admin') return c.json({ error: 'Access denied' }, 403);
   const prisma = getPrisma(c.env);
   const body = await c.req.json();
   const { name, cnpj } = body;
@@ -16,13 +25,13 @@ companyRoutes.post('/companies', async (c) => {
   return c.json(company);
 });
 
-companyRoutes.get('/b2b/plans', async (c) => {
+companyRoutes.get('/b2b/plans', authenticate, async (c) => {
   const prisma = getPrisma(c.env);
   const plans = await prisma.plan.findMany({ orderBy: { price: 'asc' } });
   return c.json(plans);
 });
 
-companyRoutes.post('/b2b/orders/simulate', async (c) => {
+companyRoutes.post('/b2b/orders/simulate', authenticate, async (c) => {
   const prisma = getPrisma(c.env);
   const body = await c.req.json();
   const { planId, couponCode } = body;
@@ -37,85 +46,51 @@ companyRoutes.post('/b2b/orders/simulate', async (c) => {
   });
 });
 
-companyRoutes.post('/b2b/orders', async (c) => {
+// DISABLED: created an order marked 'completed' and minted real vouchers with
+// no payment provider call at all — any company account could get free vouchers
+// for any plan. Not called anywhere in the frontend; the real, paid flow is
+// POST /orders/checkout (ecommerce.ts), which actually charges through the
+// payment provider before creating vouchers.
+companyRoutes.post('/b2b/orders', authenticate, async (c) => {
+  return c.json({ error: 'Use /orders/checkout para comprar um plano.' }, 410);
+});
+
+// DISABLED: same issue as above — generated vouchers for free with no payment
+// check at all, and isn't called anywhere in the frontend either.
+companyRoutes.post('/companies/:id/purchase', authenticate, async (c) => {
+  return c.json({ error: 'Use /orders/checkout para comprar um plano.' }, 410);
+});
+
+companyRoutes.get('/companies/:id/vouchers', authenticate, async (c) => {
   const prisma = getPrisma(c.env);
+  const id = c.req.param('id');
   const jwtUser = c.get('user');
-  const body = await c.req.json();
-  const { planId } = body;
-
-  if (!jwtUser.companyId) {
-    return c.json({ error: 'Acesso negado: Usuário não pertence a uma empresa.' }, 403);
-  }
-
-  const plan = await prisma.plan.findUnique({ where: { id: Number(planId) } });
-  if (!plan) return c.json({ error: 'Plano não encontrado' }, 404);
-
-  const order = await prisma.order.create({
-    data: {
-      companyId: jwtUser.companyId,
-      planId: plan.id,
-      finalPrice: plan.price,
-      status: 'completed'
-    }
-  });
-
-  const vouchers = [];
-  for (let i = 0; i < plan.voucherCount; i++) {
-    vouchers.push({
-      companyId: jwtUser.companyId,
-      code: `VTC-${new Date().getFullYear()}-${Math.random().toString(36).substring(2, 8).toUpperCase()}`
-    });
-  }
-
-  await prisma.voucher.createMany({ data: vouchers });
-
-  return c.json({ success: true, orderId: order.id, vouchersGenerated: plan.voucherCount });
-});
-
-companyRoutes.post('/companies/:id/purchase', async (c) => {
-  const prisma = getPrisma(c.env);
-  const id = c.req.param('id');
-  const body = await c.req.json();
-  const { quantity } = body;
-  
-  const vouchers = [];
-  for (let i = 0; i < quantity; i++) {
-    vouchers.push({
-      companyId: Number(id),
-      code: `VTC-${new Date().getFullYear()}-${Math.random().toString(36).substring(2, 8).toUpperCase()}`
-    });
-  }
-
-  await prisma.voucher.createMany({ data: vouchers });
-  return c.json({ success: true, count: quantity });
-});
-
-companyRoutes.get('/companies/:id/vouchers', async (c) => {
-  const prisma = getPrisma(c.env);
-  const id = c.req.param('id');
+  if (!assertOwnCompany(jwtUser, id)) return c.json({ error: 'Access denied' }, 403);
   const vouchers = await prisma.voucher.findMany({ where: { companyId: Number(id) } });
   return c.json(vouchers);
 });
 
-companyRoutes.post('/companies/:id/distribute', async (c) => {
+companyRoutes.post('/companies/:id/distribute', authenticate, async (c) => {
   return c.json({ success: true, message: 'Emails sent successfully' });
 });
 
-companyRoutes.get('/companies/:id/students', async (c) => {
+companyRoutes.get('/companies/:id/students', authenticate, async (c) => {
   const prisma = getPrisma(c.env);
   const id = c.req.param('id');
+  const jwtUser = c.get('user');
+  if (!assertOwnCompany(jwtUser, id)) return c.json({ error: 'Access denied' }, 403);
   const search = c.req.query('search');
-  
+
+
   const students = await prisma.companyStudent.findMany({
-    where: { 
+    where: {
       companyId: Number(id),
-      ...(search ? {
-        user: {
-          name: {
-            contains: search
-          }
-        }
-      } : {})
+      // The company's own manager account also has a CompanyStudent row (needed for
+      // /auth/login to resolve its companyId — see auth.ts) but is not an employee.
+      user: {
+        role: { not: 'company' },
+        ...(search ? { name: { contains: search } } : {})
+      }
     },
     include: {
       user: {
@@ -143,9 +118,18 @@ companyRoutes.get('/companies/:id/students', async (c) => {
   return c.json(result);
 });
 
-companyRoutes.delete('/companies/:id/students/:userId', async (c) => {
+companyRoutes.delete('/companies/:id/students/:userId', authenticate, async (c) => {
   const prisma = getPrisma(c.env);
+  const id = c.req.param('id');
   const userId = c.req.param('userId');
+  const jwtUser = c.get('user');
+  if (!assertOwnCompany(jwtUser, id)) return c.json({ error: 'Access denied' }, 403);
+
+  const link = await prisma.companyStudent.findUnique({ where: { userId: Number(userId) } });
+  if (!link || link.companyId !== Number(id)) {
+    return c.json({ error: 'Student not found in this company' }, 404);
+  }
+
   await prisma.companyStudent.delete({
     where: { userId: Number(userId) }
   });

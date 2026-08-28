@@ -7,7 +7,6 @@ import {
 import { cn, getImageUrl } from "../lib/utils";
 import { UserAvatar } from "../components/ui/UserAvatar";
 import { BadgeLabel } from "../components/ui/BadgeLabel";
-import { COURSES } from "../data/mockData";
 import { apiFetch, API_URL } from "../lib/api";
 import type { View, AppUser } from "../types";
 
@@ -29,7 +28,12 @@ export function MyPanel({
   }, [initialTab]);
 
   const [enrollments, setEnrollments] = useState<any[]>([]);
+  const [recommended, setRecommended] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    apiFetch("/courses/recommended").then(setRecommended).catch(() => {});
+  }, []);
 
   // Task 1.1: Substituir MY_COURSES por /users/me/enrollments
   useEffect(() => {
@@ -40,8 +44,6 @@ export function MyPanel({
           ...e,
           title: e.course?.title || "Curso",
           image: e.course?.image || "photo-1504307651254-35680f356dfd",
-          modules: e.course?.modules || 4,
-          done: e.progress >= 100 ? 4 : Math.floor((e.progress / 100) * 4)
         }));
         setEnrollments(mapped);
       } catch (err) {
@@ -82,7 +84,7 @@ export function MyPanel({
   const completed = enrollments.filter((c) => c.status === "completed");
 
   const stats = [
-    { label: "Em andamento", value: inProgress.length, icon: <PlayCircle size={16} />, color: "text-amber-400" },
+    { label: "Em andamento", value: inProgress.length, icon: <PlayCircle size={16} />, color: "text-orange-400" },
     { label: "Concluídos", value: completed.length, icon: <CheckCircle2 size={16} />, color: "text-emerald-400" },
     { label: "Certificados", value: completed.length, icon: <Award size={16} />, color: "text-blue-400" },
     { label: "Horas estudadas", value: "28h", icon: <Clock size={16} />, color: "text-purple-400" },
@@ -110,7 +112,7 @@ export function MyPanel({
         </div>
         <button
           onClick={() => onNavigate("catalog")}
-          className="flex items-center gap-2 px-4 py-2 bg-amber-500 hover:bg-amber-400 text-[#090D18] text-sm font-semibold rounded-md transition-colors"
+          className="flex items-center gap-2 px-4 py-2 bg-orange-500 hover:bg-orange-400 text-[#120E0A] text-sm font-semibold rounded-md transition-colors"
         >
           <Plus size={14} /> Novo curso
         </button>
@@ -138,7 +140,7 @@ export function MyPanel({
             className={cn(
               "px-5 py-3 text-sm font-medium transition-colors -mb-px border-b-2",
               tab === t.key
-                ? "border-amber-400 text-amber-400"
+                ? "border-orange-400 text-orange-400"
                 : "border-transparent text-muted-foreground hover:text-foreground"
             )}
           >
@@ -167,7 +169,7 @@ export function MyPanel({
                 <div className="flex items-center gap-2 mb-2">
                   <div className="flex-1 bg-muted rounded-full h-1.5 max-w-xs">
                     <div
-                      className="bg-amber-400 h-1.5 rounded-full"
+                      className="bg-orange-400 h-1.5 rounded-full"
                       style={{ width: `${c.progress}%` }}
                     />
                   </div>
@@ -182,7 +184,7 @@ export function MyPanel({
                   if (onSelectEnrollment) onSelectEnrollment(c.id);
                   onNavigate("classroom");
                 }}
-                className="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-[#090D18] text-sm font-semibold rounded-md transition-colors shrink-0 flex items-center gap-1.5"
+                className="px-4 py-2 bg-orange-500 hover:bg-orange-400 text-[#120E0A] text-sm font-semibold rounded-md transition-colors shrink-0 flex items-center gap-1.5"
               >
                 <Play size={13} /> Continuar
               </button>
@@ -247,10 +249,10 @@ export function MyPanel({
       {/* Recommended */}
       {tab === "recommended" && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {COURSES.slice(0, 4).map((c) => (
+          {recommended.map((c) => (
             <div
               key={c.id}
-              className="bg-card border border-border rounded-lg p-4 flex gap-4 hover:border-amber-500/30 transition-colors"
+              className="bg-card border border-border rounded-lg p-4 flex gap-4 hover:border-orange-500/30 transition-colors"
             >
               <div className="w-16 h-14 rounded-md overflow-hidden shrink-0 bg-slate-800">
                 <img
@@ -262,14 +264,19 @@ export function MyPanel({
               <div className="flex-1 min-w-0">
                 <h3 className="text-sm font-medium text-foreground mb-1 truncate">{c.title}</h3>
                 <p className="text-xs text-muted-foreground mb-2">
-                  {c.duration} · {c.modules} módulos
+                  {c.duration} · {c._count?.modules ?? 0} módulos
                 </p>
-                <span className="font-['Barlow_Condensed'] text-lg font-bold text-amber-400">
+                <span className="font-['Barlow_Condensed'] text-lg font-bold text-orange-400">
                   R$ {c.price}
                 </span>
               </div>
             </div>
           ))}
+          {recommended.length === 0 && (
+            <p className="col-span-full text-center text-muted-foreground text-sm py-8">
+              Nenhuma recomendação disponível no momento.
+            </p>
+          )}
         </div>
       )}
     </div>

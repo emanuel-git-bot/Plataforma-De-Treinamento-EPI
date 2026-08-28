@@ -53,7 +53,7 @@ export function CourseShowcaseModal({ courseId, onClose, onEnroll }: { courseId:
           <div className="absolute bottom-6 left-8 right-8">
             <div className="flex gap-2 mb-3">
               {course.level && (
-                <span className="px-2 py-1 bg-amber-500/20 text-amber-400 text-xs font-semibold rounded uppercase tracking-wider">
+                <span className="px-2 py-1 bg-orange-500/20 text-orange-400 text-xs font-semibold rounded uppercase tracking-wider">
                   {course.level}
                 </span>
               )}
@@ -67,10 +67,10 @@ export function CourseShowcaseModal({ courseId, onClose, onEnroll }: { courseId:
               {course.title}
             </h2>
             <div className="flex items-center gap-6 text-sm text-slate-300 font-mono">
-              <span className="flex items-center gap-2"><Clock size={16} className="text-amber-400" /> {course.duration || 'N/A'}</span>
-              <span className="flex items-center gap-2"><Layers size={16} className="text-amber-400" /> {course.modules?.length || 0} aulas</span>
+              <span className="flex items-center gap-2"><Clock size={16} className="text-orange-400" /> {course.duration || 'N/A'}</span>
+              <span className="flex items-center gap-2"><Layers size={16} className="text-orange-400" /> {course.modules?.length || 0} aulas</span>
               {course.validityMonths && (
-                <span className="flex items-center gap-2"><ShieldCheck size={16} className="text-amber-400" /> Validade: {course.validityMonths} meses</span>
+                <span className="flex items-center gap-2"><ShieldCheck size={16} className="text-orange-400" /> Validade: {course.validityMonths} meses</span>
               )}
             </div>
           </div>
@@ -90,7 +90,7 @@ export function CourseShowcaseModal({ courseId, onClose, onEnroll }: { courseId:
               {course.courseSections && course.courseSections.length > 0 ? (
                 course.courseSections.map((sec: any) => (
                   <div key={sec.id} className="bg-white/5 border border-white/10 rounded-lg overflow-hidden">
-                    <div className="bg-white/5 px-4 py-3 font-medium text-amber-400 text-sm border-b border-white/10">
+                    <div className="bg-white/5 px-4 py-3 font-medium text-orange-400 text-sm border-b border-white/10">
                       {sec.title}
                     </div>
                     <div className="divide-y divide-white/5">
@@ -128,14 +128,14 @@ export function CourseShowcaseModal({ courseId, onClose, onEnroll }: { courseId:
           <div className="w-full md:w-72 bg-black/20 p-8 flex flex-col shrink-0">
             <div className="mb-8">
               <p className="text-slate-400 text-sm mb-1 font-mono">Investimento</p>
-              <div className="font-['Barlow_Condensed'] text-4xl font-bold text-amber-400">
+              <div className="font-['Barlow_Condensed'] text-4xl font-bold text-orange-400">
                 R$ {course.price}
               </div>
             </div>
             
             <button
               onClick={onEnroll}
-              className="w-full py-4 bg-amber-500 hover:bg-amber-400 text-[#090D18] font-bold rounded-lg transition-colors mb-4 text-lg"
+              className="w-full py-4 bg-orange-500 hover:bg-orange-400 text-[#120E0A] font-bold rounded-lg transition-colors mb-4 text-lg"
             >
               Matricular Agora
             </button>

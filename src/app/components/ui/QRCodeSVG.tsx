@@ -25,7 +25,7 @@ export function QRCodeSVG({ value }: { value: string }) {
             y={Math.floor(i / size)}
             width={1}
             height={1}
-            fill="#090D18"
+            fill="#120E0A"
           />
         ) : null
       )}

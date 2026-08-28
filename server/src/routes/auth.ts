@@ -6,10 +6,25 @@ import { Bindings } from '../server.js';
 
 export const authRoutes = new Hono<{ Bindings: Bindings }>();
 
+// Tokens with no `exp` claim never expire — a leaked/stolen token would stay
+// valid forever. 30 days matches a normal "stay logged in" session length.
+const TOKEN_TTL_SECONDS = 60 * 60 * 24 * 30;
+function signAuthToken(secret: string, payload: Record<string, unknown>) {
+  return sign({ ...payload, exp: Math.floor(Date.now() / 1000) + TOKEN_TTL_SECONDS }, secret);
+}
+
 authRoutes.post('/auth/register', async (c) => {
   const prisma = getPrisma(c.env);
   const body = await c.req.json();
-  const { name, email, password, role, areaId, voucherCode, companyName, cnpj } = body;
+  const { name, email, password, role: requestedRole, areaId, voucherCode, companyName, cnpj } = body;
+
+  // Public registration may only ever create self-service roles. 'admin' and 'hr'
+  // are provisioned internally and must never be settable from this endpoint.
+  const role = requestedRole === 'company' ? 'company' : 'student';
+
+  if (!password || password.length < 8) {
+    return c.json({ error: 'A senha precisa ter no mínimo 8 caracteres' }, 400);
+  }
 
   const existingUser = await prisma.user.findUnique({ where: { email } });
   if (existingUser) {
@@ -18,7 +33,7 @@ authRoutes.post('/auth/register', async (c) => {
 
   const hashedPassword = await bcrypt.hash(password, 10);
   let companyId = null;
-  
+
   if (role === 'company' && companyName && cnpj) {
     const existingCompany = await prisma.company.findUnique({ where: { cnpj } });
     if (existingCompany) {
@@ -53,6 +68,10 @@ authRoutes.post('/auth/register', async (c) => {
     }
   });
 
+  // Note: the schema has no separate "company manager" link — CompanyStudent is the
+  // only way a User is associated with a Company, and /auth/login derives the JWT's
+  // companyId from it. So the manager account gets one too; /companies/:id/students
+  // (companies.ts) explicitly filters role='company' back out of the employee list.
   if (companyId) {
     await prisma.companyStudent.create({
       data: {
@@ -63,13 +82,13 @@ authRoutes.post('/auth/register', async (c) => {
     if (voucherCode) {
        await prisma.voucher.update({
         where: { code: voucherCode },
-        data: { usedById: user.id } 
+        data: { usedById: user.id }
       });
     }
   }
 
   const payload = { id: user.id, role: user.role, companyId, permissions: user.permissions };
-  const token = await sign(payload, c.env.JWT_SECRET || 'supersecret');
+  const token = await signAuthToken(c.env.JWT_SECRET, payload);
 
   return c.json({ token, user: { id: user.id, name: user.name, email: user.email, role: user.role, companyId, permissions: user.permissions } });
 });
@@ -95,57 +114,18 @@ authRoutes.post('/auth/login', async (c) => {
 
   const companyId = user.companyStudent?.companyId || null;
   const payload = { id: user.id, role: user.role, companyId, permissions: user.permissions };
-  const token = await sign(payload, c.env.JWT_SECRET || 'supersecret');
+  const token = await signAuthToken(c.env.JWT_SECRET, payload);
 
   return c.json({ token, user: { id: user.id, name: user.name, email: user.email, role: user.role, companyId, permissions: user.permissions } });
 });
 
 // Google Login Endpoint
+// DISABLED: this endpoint decoded the Google credential without verifying its
+// signature against Google's JWKS, allowing anyone to log in as any existing
+// user (or create one) just by crafting an unsigned token with that user's
+// email. The frontend's Google button is already disabled; keep this off
+// until real signature verification (Google JWKS + configured OAuth client
+// ID) is implemented.
 authRoutes.post('/auth/google', async (c) => {
-  const prisma = getPrisma(c.env);
-  const body = await c.req.json();
-  const { credential } = body; // The JWT token from Google Sign-In on frontend
-
-  if (!credential) {
-    return c.json({ error: 'Missing Google credential' }, 400);
-  }
-
-  // NOTE: In production, we should verify the token signature using Google's public keys
-  // or a library like google-auth-library (which needs a Cloudflare Workers compat version).
-  // For demonstration, we decode the payload:
-  const payloadStr = Buffer.from(credential.split('.')[1], 'base64').toString('utf-8');
-  const payload = JSON.parse(payloadStr);
-
-  const { email, name, picture } = payload;
-
-  if (!email) {
-    return c.json({ error: 'Invalid Google token' }, 400);
-  }
-
-  // Check if user exists
-  let user = await prisma.user.findUnique({ 
-    where: { email },
-    include: { companyStudent: true }
-  });
-
-  // If user doesn't exist, auto-register as student
-  if (!user) {
-    const randomPassword = await bcrypt.hash(Math.random().toString(36).slice(-8), 10);
-    user = await prisma.user.create({
-      data: {
-        name: name || 'Google User',
-        email,
-        password: randomPassword,
-        role: 'student',
-        avatarUrl: picture
-      },
-      include: { companyStudent: true }
-    });
-  }
-
-  const companyId = user.companyStudent?.companyId || null;
-  const jwtPayload = { id: user.id, role: user.role, companyId, permissions: user.permissions };
-  const token = await sign(jwtPayload, c.env.JWT_SECRET || 'supersecret');
-
-  return c.json({ token, user: { id: user.id, name: user.name, email: user.email, role: user.role, companyId, permissions: user.permissions } });
+  return c.json({ error: 'Login com Google temporariamente indisponível.' }, 501);
 });

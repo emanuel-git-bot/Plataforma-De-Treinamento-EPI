@@ -68,14 +68,15 @@ ecommerceRoutes.post('/orders/checkout', authenticate, async (c) => {
   const plan = await prisma.plan.findUnique({ where: { id: planId } });
   if (!plan) return c.json({ error: 'Plano não encontrado' }, 404);
 
-  const companyStudent = await prisma.companyStudent.findUnique({
-    where: { userId: jwtUser.id },
-    include: { company: true }
-  });
-
-  if (!companyStudent || jwtUser.role !== 'company') {
+  // A company's own manager account is not enrolled as one of its students (see
+  // auth.ts register) — checking companyId/role straight from the JWT is what
+  // actually identifies "this is a company account", not a CompanyStudent join.
+  if (jwtUser.role !== 'company' || !jwtUser.companyId) {
     return c.json({ error: 'Apenas empresas podem comprar vouchers.' }, 403);
   }
+  const companyId = jwtUser.companyId;
+  const company = await prisma.company.findUnique({ where: { id: companyId } });
+  if (!company) return c.json({ error: 'Empresa não encontrada' }, 404);
 
   let discount = 0;
   let coupon = null;
@@ -94,7 +95,7 @@ ecommerceRoutes.post('/orders/checkout', authenticate, async (c) => {
 
   const order = await prisma.order.create({
     data: {
-      companyId: companyStudent.companyId,
+      companyId,
       planId: plan.id,
       couponId: coupon?.id || null,
       finalPrice,
@@ -111,9 +112,9 @@ ecommerceRoutes.post('/orders/checkout', authenticate, async (c) => {
     amount: finalPrice,
     method: paymentMethod,
     customer: {
-      name: companyStudent.company.name,
+      name: company.name,
       email: fullUser?.email || 'email@example.com',
-      document: companyStudent.company.cnpj || undefined
+      document: company.cnpj || undefined
     },
     cardDetails
   });
@@ -134,8 +135,8 @@ ecommerceRoutes.post('/orders/checkout', authenticate, async (c) => {
 
   if (paymentResponse.status === 'paid') {
     const vouchersToCreate = Array.from({ length: plan.voucherCount }).map(() => ({
-      code: `VTC-${companyStudent.companyId}-${Math.random().toString(36).substring(2, 8).toUpperCase()}`,
-      companyId: companyStudent.companyId,
+      code: `VTC-${companyId}-${Math.random().toString(36).substring(2, 8).toUpperCase()}`,
+      companyId,
       status: 'active'
     }));
     await prisma.voucher.createMany({ data: vouchersToCreate });

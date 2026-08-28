@@ -308,6 +308,51 @@ adminRoutes.delete('/admin/plans/:id', async (c) => {
   return c.json({ success: true });
 });
 
+// Coupons — the frontend (AdminCoupons.tsx) calls these at the bare /coupons
+// path rather than /admin/coupons, so they sit outside the '/admin/*' blanket
+// auth above and need their own authenticate + requireAdmin. The Coupon model
+// has no maxUses/usedCount columns yet, so maxUses is accepted but not
+// persisted (coupons have no redemption cap today) and usedCount is derived
+// from how many orders actually used the coupon.
+adminRoutes.get('/coupons', authenticate, requireAdmin, async (c) => {
+  const prisma = getPrisma(c.env);
+  const coupons = await prisma.coupon.findMany({
+    orderBy: { createdAt: 'desc' },
+    include: { _count: { select: { orders: true } } }
+  });
+  return c.json(coupons.map(cp => ({
+    id: cp.id,
+    code: cp.code,
+    discountPercent: cp.discount,
+    maxUses: null,
+    usedCount: cp._count.orders,
+    validUntil: cp.validUntil
+  })));
+});
+
+adminRoutes.post('/coupons', authenticate, requireAdmin, async (c) => {
+  const prisma = getPrisma(c.env);
+  const body = await c.req.json();
+  const { code, discountPercent } = body;
+  if (!code || !discountPercent) {
+    return c.json({ error: 'code e discountPercent são obrigatórios' }, 400);
+  }
+  const existing = await prisma.coupon.findUnique({ where: { code } });
+  if (existing) return c.json({ error: 'Já existe um cupom com esse código' }, 400);
+
+  const coupon = await prisma.coupon.create({
+    data: { code, discount: Number(discountPercent) }
+  });
+  return c.json({ id: coupon.id, code: coupon.code, discountPercent: coupon.discount, maxUses: null, usedCount: 0 });
+});
+
+adminRoutes.delete('/coupons/:id', authenticate, requireAdmin, async (c) => {
+  const prisma = getPrisma(c.env);
+  const id = c.req.param('id');
+  await prisma.coupon.delete({ where: { id: Number(id) } });
+  return c.json({ success: true });
+});
+
 // Metrics
 adminRoutes.get('/admin/metrics', requirePermission('view_metrics'), async (c) => {
   const prisma = getPrisma(c.env);
@@ -329,7 +374,10 @@ adminRoutes.get('/admin/metrics', requirePermission('view_metrics'), async (c) =
     };
   });
 
-  const orders = await prisma.order.findMany({ where: { status: 'completed' } });
+  // Real checkout flows (/orders/checkout, /payments/checkout, and the payment
+  // webhooks) all set an order's status to 'paid', never 'completed' — filtering
+  // on 'completed' here meant monthly revenue was always zero.
+  const orders = await prisma.order.findMany({ where: { status: 'paid' } });
   const enrollments = await prisma.enrollment.findMany();
   
   const months = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
@@ -353,9 +401,18 @@ adminRoutes.get('/admin/metrics', requirePermission('view_metrics'), async (c) =
     monthly.push({ month: "Jan", matriculas: 0, concluidos: 0, receita: 0 });
   }
 
+  const b2bOrders = orders.filter(o => o.companyId).length;
+  const b2cOrders = orders.filter(o => o.userId).length;
+  const totalOrders = b2bOrders + b2cOrders;
+  const channelSplit = {
+    b2c: totalOrders > 0 ? Math.round((b2cOrders / totalOrders) * 100) : 0,
+    b2b: totalOrders > 0 ? Math.round((b2bOrders / totalOrders) * 100) : 0,
+  };
+
   return c.json({
     monthly,
-    coursesPerf: perf
+    coursesPerf: perf,
+    channelSplit
   });
 });
 

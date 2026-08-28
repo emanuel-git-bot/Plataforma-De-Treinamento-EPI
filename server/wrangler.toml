@@ -1,4 +1,4 @@
-name = "safetrain-api"
+name = "riscozero-api"
 main = "src/server.ts"
 compatibility_date = "2024-09-23"
 compatibility_flags = ["nodejs_compat"]
@@ -8,5 +8,5 @@ compatibility_flags = ["nodejs_compat"]
 
 [[d1_databases]]
 binding = "DB"
-database_name = "safetrain-d1"
-database_id = "cf659bc9-c579-4552-bb75-6eeaa3940d6a"
+database_name = "riscozero-d1"
+database_id = "60288a10-e47d-4696-9005-29acb306b33f"
