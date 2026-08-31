@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { getPrisma } from '../plugins/prisma.js';
 import { generateCertificatePDF } from '../utils/pdfGenerator.js';
 import { authenticate, UserPayload } from '../middlewares/auth.js';
+import { secureAlphanumeric } from '../utils/random.js';
 import { Bindings } from '../server.js';
 
 export const certificateRoutes = new Hono<{ Bindings: Bindings, Variables: { user: UserPayload } }>();
@@ -61,7 +62,7 @@ certificateRoutes.get('/enrollments/:id/certificate', authenticate, async (c) =>
   let certificate = enrollment.certificates[0];
   
   if (!certificate) {
-    const code = `CERT-${Date.now()}-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
+    const code = `CERT-${Date.now()}-${secureAlphanumeric(6).toUpperCase()}`;
     certificate = await prisma.certificate.create({
       data: {
         userId: jwtUser.id,

@@ -5,8 +5,19 @@ import { generateCertificatePDF } from '../utils/pdfGenerator.js';
 import { authenticate, requirePermission, requireAdmin, UserPayload } from '../middlewares/auth.js';
 import { Bindings } from '../server.js';
 import { encrypt } from '../utils/crypto.js';
+import { secureAlphanumeric, secureDigits } from '../utils/random.js';
 
 export const adminRoutes = new Hono<{ Bindings: Bindings, Variables: { user: UserPayload } }>();
+
+// Every write below used to pass the raw request body straight to Prisma
+// (`data: await c.req.json()`), which is a mass-assignment hole: nothing
+// stopped a caller from setting fields the model has but this endpoint was
+// never meant to expose. `pick` keeps each write to an explicit allowlist.
+function pick<T extends Record<string, unknown>, K extends keyof T>(obj: T, keys: K[]): Pick<T, K> {
+  const result = {} as Pick<T, K>;
+  for (const k of keys) if (obj[k] !== undefined) result[k] = obj[k];
+  return result;
+}
 
 // Auth hook applied globally or per route. To keep logic simple we can apply authenticate to all admin routes.
 adminRoutes.use('/admin/*', authenticate);
@@ -31,7 +42,10 @@ adminRoutes.get('/uploads/:filename', async (c) => {
 adminRoutes.post('/admin/users/:id/reset-password', requirePermission('view_clients'), async (c) => {
   const prisma = getPrisma(c.env);
   const id = c.req.param('id');
-  const tempPassword = Math.floor(100000 + Math.random() * 900000).toString();
+  // A 6-digit Math.random() temp password is both weakly random and
+  // brute-forceable in ~1M guesses; 12 crypto-random alphanumeric chars
+  // closes both gaps at once.
+  const tempPassword = secureAlphanumeric(12);
   const hashedPassword = await bcrypt.hash(tempPassword, 10);
   
   await prisma.user.update({
@@ -51,7 +65,7 @@ adminRoutes.get('/admin/areas', requirePermission('view_areas'), async (c) => {
 
 adminRoutes.post('/admin/areas', requirePermission('view_areas'), async (c) => {
   const prisma = getPrisma(c.env);
-  const data = await c.req.json();
+  const data = pick(await c.req.json(), ['name', 'description']);
   const area = await prisma.area.create({ data });
   return c.json(area);
 });
@@ -59,7 +73,7 @@ adminRoutes.post('/admin/areas', requirePermission('view_areas'), async (c) => {
 adminRoutes.put('/admin/areas/:id', requirePermission('view_areas'), async (c) => {
   const prisma = getPrisma(c.env);
   const id = c.req.param('id');
-  const data = await c.req.json();
+  const data = pick(await c.req.json(), ['name', 'description']);
   const area = await prisma.area.update({ where: { id: Number(id) }, data });
   return c.json(area);
 });
@@ -85,9 +99,11 @@ adminRoutes.get('/admin/courses', async (c) => {
   return c.json(courses);
 });
 
+const COURSE_FIELDS = ['title', 'description', 'areaId', 'level', 'duration', 'price', 'image', 'validityMonths', 'published', 'certificateTemplateId'] as const;
+
 adminRoutes.post('/admin/courses', async (c) => {
   const prisma = getPrisma(c.env);
-  const data = await c.req.json();
+  const data = pick(await c.req.json(), [...COURSE_FIELDS]);
   const course = await prisma.course.create({ data });
   return c.json(course);
 });
@@ -95,7 +111,7 @@ adminRoutes.post('/admin/courses', async (c) => {
 adminRoutes.put('/admin/courses/:id', async (c) => {
   const prisma = getPrisma(c.env);
   const id = c.req.param('id');
-  const data = await c.req.json();
+  const data = pick(await c.req.json(), [...COURSE_FIELDS]);
   const course = await prisma.course.update({ where: { id: Number(id) }, data });
   return c.json(course);
 });
@@ -124,15 +140,18 @@ adminRoutes.delete('/admin/courses/:id', async (c) => {
     await prisma.course.delete({ where: { id: Number(id) } });
     return c.json({ success: true });
   } catch (error: any) {
-    return c.json({ error: error.message }, 500);
+    console.error('Failed to delete course', id, error);
+    return c.json({ error: 'Não foi possível excluir o curso.' }, 500);
   }
 });
 
 // Course Sections
+const SECTION_FIELDS = ['title', 'order'] as const;
+
 adminRoutes.post('/admin/courses/:id/sections', async (c) => {
   const prisma = getPrisma(c.env);
   const id = c.req.param('id');
-  const data = await c.req.json();
+  const data = pick(await c.req.json(), [...SECTION_FIELDS]);
   const section = await prisma.courseSection.create({
     data: { ...data, courseId: Number(id) }
   });
@@ -142,7 +161,7 @@ adminRoutes.post('/admin/courses/:id/sections', async (c) => {
 adminRoutes.put('/admin/courses/:id/sections/:sectionId', async (c) => {
   const prisma = getPrisma(c.env);
   const sectionId = c.req.param('sectionId');
-  const data = await c.req.json();
+  const data = pick(await c.req.json(), [...SECTION_FIELDS]);
   const section = await prisma.courseSection.update({
     where: { id: Number(sectionId) },
     data
@@ -158,10 +177,12 @@ adminRoutes.delete('/admin/courses/:id/sections/:sectionId', async (c) => {
 });
 
 // Modules
+const MODULE_FIELDS = ['title', 'type', 'videoUrl', 'duration', 'minScreenTime', 'passingScore', 'questions', 'order', 'sectionId'] as const;
+
 adminRoutes.post('/admin/courses/:id/modules', async (c) => {
   const prisma = getPrisma(c.env);
   const id = c.req.param('id');
-  const data = await c.req.json();
+  const data = pick(await c.req.json(), [...MODULE_FIELDS]);
   const module = await prisma.module.create({
     data: { ...data, courseId: Number(id) }
   });
@@ -171,7 +192,7 @@ adminRoutes.post('/admin/courses/:id/modules', async (c) => {
 adminRoutes.put('/admin/courses/:id/modules/:moduleId', async (c) => {
   const prisma = getPrisma(c.env);
   const moduleId = c.req.param('moduleId');
-  const data = await c.req.json();
+  const data = pick(await c.req.json(), [...MODULE_FIELDS]);
   const module = await prisma.module.update({
     where: { id: Number(moduleId) },
     data
@@ -197,6 +218,13 @@ adminRoutes.post('/admin/r2/signed-url', async (c) => {
 });
 
 // Cloudflare R2 Uploads Integration
+const ALLOWED_UPLOAD_TYPES: Record<string, string> = {
+  'image/png': '.png',
+  'image/jpeg': '.jpg',
+  'image/webp': '.webp',
+};
+const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5MB — these are course/certificate thumbnails, not video.
+
 adminRoutes.post('/admin/upload', async (c) => {
   const body = await c.req.parseBody();
   const file = body['file'];
@@ -205,10 +233,21 @@ adminRoutes.post('/admin/upload', async (c) => {
     return c.json({ error: 'No file uploaded' }, 400);
   }
 
-  const timestamp = Date.now();
-  const ext = file.name ? file.name.substring(file.name.lastIndexOf('.')) : '.png';
-  const newFilename = `${timestamp}-${Math.random().toString(36).substring(7)}${ext}`;
+  // The old version trusted the client-supplied filename extension and
+  // Content-Type outright, so an admin account could store (and have R2 serve
+  // back, at whatever content-type it claimed) an arbitrary file — including
+  // HTML/SVG with an embedded script. Only allow a fixed set of real image
+  // types, derive the extension from that allowlist (never from the
+  // client-supplied filename), and cap the size.
+  const ext = ALLOWED_UPLOAD_TYPES[file.type];
+  if (!ext) {
+    return c.json({ error: 'Tipo de arquivo não permitido. Envie PNG, JPEG ou WEBP.' }, 400);
+  }
+  if (file.size > MAX_UPLOAD_BYTES) {
+    return c.json({ error: 'Arquivo muito grande (máximo 5MB).' }, 400);
+  }
 
+  const newFilename = `${Date.now()}-${secureAlphanumeric(12)}${ext}`;
   const buffer = await file.arrayBuffer();
 
   await c.env.BUCKET.put(newFilename, buffer, {
@@ -227,9 +266,11 @@ adminRoutes.get('/admin/certificate-templates', async (c) => {
   return c.json(templates);
 });
 
+const CERT_TEMPLATE_FIELDS = ['name', 'backgroundImageUrl', 'elements'] as const;
+
 adminRoutes.post('/admin/certificate-templates', async (c) => {
   const prisma = getPrisma(c.env);
-  const data = await c.req.json();
+  const data = pick(await c.req.json(), [...CERT_TEMPLATE_FIELDS]);
   const template = await prisma.certificateTemplate.create({ data });
   return c.json(template);
 });
@@ -253,14 +294,15 @@ adminRoutes.post('/admin/certificate-templates/preview', async (c) => {
       }
     });
   } catch (err: any) {
-    return c.json({ error: 'Error generating PDF: ' + err.message }, 500);
+    console.error('Failed to generate certificate preview PDF', err);
+    return c.json({ error: 'Não foi possível gerar a prévia do certificado.' }, 500);
   }
 });
 
 adminRoutes.put('/admin/certificate-templates/:id', async (c) => {
   const prisma = getPrisma(c.env);
   const id = c.req.param('id');
-  const data = await c.req.json();
+  const data = pick(await c.req.json(), [...CERT_TEMPLATE_FIELDS]);
   const template = await prisma.certificateTemplate.update({
     where: { id: Number(id) },
     data
@@ -282,9 +324,11 @@ adminRoutes.get('/admin/plans', async (c) => {
   return c.json(plans);
 });
 
+const PLAN_FIELDS = ['name', 'price', 'voucherCount'] as const;
+
 adminRoutes.post('/admin/plans', async (c) => {
   const prisma = getPrisma(c.env);
-  const data = await c.req.json();
+  const data = pick(await c.req.json(), [...PLAN_FIELDS]);
   data.price = Number(data.price);
   data.voucherCount = Number(data.voucherCount);
   const plan = await prisma.plan.create({ data });
@@ -294,7 +338,7 @@ adminRoutes.post('/admin/plans', async (c) => {
 adminRoutes.put('/admin/plans/:id', async (c) => {
   const prisma = getPrisma(c.env);
   const id = c.req.param('id');
-  const data = await c.req.json();
+  const data = pick(await c.req.json(), [...PLAN_FIELDS]);
   if (data.price !== undefined) data.price = Number(data.price);
   if (data.voucherCount !== undefined) data.voucherCount = Number(data.voucherCount);
   const plan = await prisma.plan.update({ where: { id: Number(id) }, data });
@@ -453,8 +497,12 @@ adminRoutes.get('/admin/settings', async (c) => {
   return c.json({
     activeGateway: settings.activeGateway,
     hasToken: !!settings.gatewayToken,
+    // googleClientId is not secret (it's public in the OAuth consent screen),
+    // but googleClientSecret is a real credential — the old code was
+    // returning it in full to any admin session, the same class of mistake
+    // gatewayToken already avoided with a hasToken boolean.
     googleClientId: settings.googleClientId || '',
-    googleClientSecret: settings.googleClientSecret || ''
+    hasGoogleClientSecret: !!settings.googleClientSecret
   });
 });
 
@@ -464,9 +512,12 @@ adminRoutes.put('/admin/settings', async (c) => {
   const { activeGateway, gatewayToken, googleClientId, googleClientSecret } = body;
   let settings = await prisma.systemSettings.findFirst();
   
-  const data: any = { activeGateway, googleClientId, googleClientSecret };
+  const data: any = { activeGateway, googleClientId };
   if (gatewayToken && gatewayToken.trim() !== '') {
      data.gatewayToken = await encrypt(gatewayToken);
+  }
+  if (googleClientSecret && googleClientSecret.trim() !== '') {
+     data.googleClientSecret = googleClientSecret;
   }
   
   if (settings) {

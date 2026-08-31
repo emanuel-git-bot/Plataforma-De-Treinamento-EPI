@@ -3,6 +3,7 @@ import { getPrisma } from '../plugins/prisma.js';
 import { MercadoPagoProvider } from '../services/payments/mercadopago.js';
 import { decrypt } from '../utils/crypto.js';
 import { authenticate, UserPayload } from '../middlewares/auth.js';
+import { secureAlphanumeric } from '../utils/random.js';
 import { Bindings } from '../server.js';
 import { PrismaClient } from '@prisma/client';
 
@@ -135,7 +136,7 @@ ecommerceRoutes.post('/orders/checkout', authenticate, async (c) => {
 
   if (paymentResponse.status === 'paid') {
     const vouchersToCreate = Array.from({ length: plan.voucherCount }).map(() => ({
-      code: `VTC-${companyId}-${Math.random().toString(36).substring(2, 8).toUpperCase()}`,
+      code: `VTC-${companyId}-${secureAlphanumeric(6).toUpperCase()}`,
       companyId,
       status: 'active'
     }));

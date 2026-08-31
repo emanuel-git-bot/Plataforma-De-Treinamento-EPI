@@ -176,10 +176,68 @@ Como pedido, ao final rodei uma checagem mais ampla e sistemática, cobrindo as 
 | **XSS / injeção de HTML** | ✅ Sem problema — único uso de `dangerouslySetInnerHTML` é do componente de gráfico (shadcn), alimentado só por config do desenvolvedor, nunca por dado de usuário. Certificados são gerados via `pdf-lib` (desenha PDF programaticamente, não interpreta HTML). |
 | **Falsificação de pagamento / integridade de pedidos** | 🔴 Achado gravíssimo — 2 endpoints geravam vouchers reais sem cobrar nada (item 8), e os 2 webhooks de pagamento aceitavam confirmação forjada sem checar com o gateway de verdade (item 11). Todos corrigidos. |
 | **Gestão de sessão (JWT)** | 🟡 Achado médio — tokens nunca expiravam (item 4, corrigido pra 30 dias). Segredo (`JWT_SECRET`) tinha fallback inseguro pra uma string fixa (item 3, corrigido pra falhar em vez de usar senha pública). |
-| **CORS** | 🟡 Observação — `origin: '*'` liberado pra qualquer site. Como a autenticação é via header `Authorization` (não cookie), o risco prático é baixo, mas o ideal é restringir aos domínios reais do site quando o `riscoz.com.br` estiver no ar. Não mudei agora porque restringir cedo demais podia travar o próprio teste. |
-| **Rate limiting / força bruta** | 🟡 Observação — não existe limite de tentativas de login/cadastro na aplicação (a dependência de rate-limit no `package.json` é do Fastify, mas o servidor real roda em Hono — morta). A Cloudflare dá alguma proteção de borda, mas não é a mesma coisa. Ver pendencias.md. |
+| **CORS** | ✅ CORRIGIDO (auditoria SecSpec, ver seção abaixo) — `origin: '*'` restringido à lista real de domínios (`riscozero.pages.dev`, `riscoz.com.br`, previews de Pages, localhost de dev). |
+| **Rate limiting / força bruta** | 🟡 Observação — continua sem limite de tentativas de login/cadastro na aplicação. As dependências mortas do Fastify (inclusive a de rate-limit) foram removidas do `package.json` na auditoria SecSpec — nunca chegaram a rodar, o servidor real sempre foi Hono. A Cloudflare dá alguma proteção de borda, mas não é a mesma coisa. Ver pendencias.md. |
 | **Validação de entrada** | 🟡 Corrigido o caso mais grave (senha curta, item 5). Não fiz uma auditoria campo-a-campo de todo formulário (fora do escopo de tempo), mas o padrão observado é razoável (Prisma tipa os campos, TypeScript no meio do caminho). |
 | **Configuração exposta / segredos no código** | 🟡 Observação — o `server/.env` já estava versionado no git (com um `JWT_SECRET` de desenvolvimento, não o de produção). Criei um `.gitignore` pro `server/` pra impedir isso daqui pra frente, mas o arquivo já commitado antes continua no histórico — risco baixo (é só o segredo de dev; o real fica só como Cloudflare Secret), mas o ideal é rodar `git rm --cached server/.env` no próximo commit. |
 | **Isolamento entre clientes white-label** | ✅ Confirmado — o banco `riscozero-d1` é totalmente isolado do `safetrain-d1` (Workers, D1 e JWT_SECRET diferentes). Depois dos fixes de autorização, uma empresa cliente também não consegue mais ver dados de outra empresa dentro da mesma instância. |
 
 **Contas e dados de teste:** todas as contas, empresas, vouchers, pedidos, cupons e módulos de curso que criei durante os testes foram removidos do banco de produção ao final. Só sobrou o admin real (`admin@riscozero.com`) e os dados originais do seed (TechCorp, NR-10, NR-35, os 2 planos B2B, as 2 áreas).
+
+---
+
+## 🔒 Auditoria SecSpec (`/opsx-verify-security`) — 2026-08-31
+
+Segunda rodada de auditoria, desta vez seguindo a política declarada em `secspec.md` (framework SecSpec). A Fase 1 (estática) rodou completa; todos os achados foram corrigidos a pedido explícito ("pode corrigir tudo antes") antes de avançar pra Fase 2 (testes dinâmicos, que segue pendente — precisa de confirmação separada). Todas as correções abaixo foram testadas: `tsc --noEmit` no backend sem erros, build do frontend sem erros, e o backend/frontend já foram redeployados com elas.
+
+### 16. Mass assignment em 6 grupos de rotas do admin — CORRIGIDO
+**Onde:** `server/src/routes/admin.ts` (Áreas, Cursos, Seções, Módulos, Templates de certificado, Planos)
+**Problema:** os endpoints de criar/editar passavam `await c.req.json()` inteiro pro Prisma (`data: body`), sem lista de campos permitidos. Não tinha um `role`/`isAdmin` explorável nesses modelos, mas qualquer campo novo do schema (ou um campo inesperado tipo `id`, `createdAt`) podia ser escrito por engano ou de propósito via requisição forjada.
+**Correção:** criado um helper `pick(obj, keys)` e cada rota agora só aceita a lista explícita de campos que o formulário realmente edita.
+
+### 17. Senha temporária de admin gerada com baixa entropia — CORRIGIDO
+**Onde:** `POST /admin/users/:id/reset-password` (admin.ts)
+**Problema:** a senha temporária era 6 dígitos vindos de `Math.random()` — nem criptograficamente seguro, nem espaço de busca suficiente (1 milhão de combinações, força bruta trivial na janela até o usuário trocar).
+**Correção:** trocado por 12 caracteres alfanuméricos gerados com `crypto.getRandomValues()` (`server/src/utils/random.ts`, novo).
+
+### 18. Aleatoriedade insegura em códigos de certificado e voucher — CORRIGIDO
+**Onde:** `certificates.ts:64`, `classroom.ts:236`, `webhooks.ts:81`, `ecommerce.ts:138`
+**Problema:** códigos de certificado e de voucher B2B eram gerados com `Math.random()` — previsível o suficiente pra, em teoria, alguém tentar adivinhar um código de voucher válido de outra empresa.
+**Correção:** todos trocados pelos helpers `secureAlphanumeric`/`secureDigits` (Web Crypto API).
+
+### 19. Upload de arquivo sem validação de tipo/tamanho — CORRIGIDO
+**Onde:** `POST /admin/upload` (admin.ts)
+**Problema:** aceitava qualquer arquivo, de qualquer tamanho, e usava a extensão do nome de arquivo enviado pelo cliente pra salvar (permitindo, por exemplo, subir um `.html`/`.svg` disfarçado de imagem).
+**Correção:** validação por `Content-Type` real contra uma lista fixa (`image/png`, `image/jpeg`, `image/webp`), limite de 5MB, e nome de arquivo gerado com `secureAlphanumeric` (a extensão vem da lista permitida, nunca do nome enviado pelo cliente).
+
+### 20. Vazamento de mensagem de erro interna pro cliente — CORRIGIDO
+**Onde:** `DELETE /admin/courses/:id` e `POST /admin/certificate-templates/preview` (admin.ts)
+**Problema:** o `catch` devolvia `error.message` direto na resposta HTTP — pode vazar detalhes de implementação (nome de tabela, biblioteca, caminho de arquivo) úteis pra um atacante mapear o sistema.
+**Correção:** erro real logado só no servidor (`console.error`), resposta ao cliente com mensagem genérica.
+
+### 21. Google Client Secret retornado em texto puro pro admin — CORRIGIDO
+**Onde:** `GET /admin/settings` (admin.ts)
+**Problema:** a rota devolvia `googleClientSecret` completo em toda consulta às configurações — o mesmo tipo de erro que o `gatewayToken` já evitava com um booleano `hasToken`.
+**Correção:** agora devolve `hasGoogleClientSecret: !!settings.googleClientSecret`, sem o valor real. Ajustado também o `PUT /admin/settings` pra só sobrescrever o segredo quando um valor novo e não-vazio é enviado (senão, salvar qualquer outra configuração da página ia silenciosamente apagar o Google Client Secret já configurado — o mesmo cuidado que o `gatewayToken` já tinha). Frontend (`AdminSettings.tsx`) ajustado pra mostrar "******** (Client Secret já configurado)" em vez de tentar pré-preencher um valor que não existe mais na resposta.
+
+### 22. CORS liberado pra qualquer origem — CORRIGIDO
+**Onde:** `server/src/server.ts`
+**Problema:** `cors({ origin: '*' })` — qualquer site na internet podia fazer requisições ao backend. Item já observado na auditoria anterior (item 179 do resumo), não corrigido na hora pra não travar os testes em andamento.
+**Correção:** lista explícita de origens permitidas (`riscozero.pages.dev`, `riscoz.com.br`, `www.riscoz.com.br`, previews `*.riscozero.pages.dev`, `localhost:5173` pra dev). Testado ao vivo: origem `evil.com` não recebe mais `Access-Control-Allow-Origin`; as origens reais recebem normalmente.
+
+### 23. Headers de segurança HTTP ausentes — CORRIGIDO
+**Onde:** `server/src/server.ts`
+**Problema:** nenhum header de proteção de borda (`X-Frame-Options`, `X-Content-Type-Options`, `Strict-Transport-Security`, etc.) era enviado.
+**Correção:** middleware `secureHeaders()` do próprio Hono adicionado globalmente. Testado ao vivo: resposta agora inclui `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `X-Frame-Options: SAMEORIGIN`, `Cross-Origin-Opener-Policy`, `Cross-Origin-Resource-Policy`, `Referrer-Policy: no-referrer`, entre outros.
+
+### 24. Dependência do Hono com CVE de ReDoS conhecido — CORRIGIDO
+**Onde:** `server/package.json`
+**Problema:** `hono@4.12.27` tinha uma vulnerabilidade de ReDoS conhecida (CVE via `GHSA-8j4g-w8fx-2239`) especificamente no middleware de CORS — exatamente o middleware que este projeto usa.
+**Correção:** atualizado pra `hono@4.13.5` (`npm audit` confirma 0 vulnerabilidades relacionadas ao Hono depois do update).
+
+### 25. Dependências mortas do Fastify e do react-router — REMOVIDO
+**Onde:** `server/package.json` (`fastify` + 6 pacotes `@fastify/*`) e `package.json` raiz (`react-router`)
+**Problema:** o servidor real roda 100% em Hono — o Fastify nunca foi importado em lugar nenhum do código, só ficou como dependência morta desde uma versão anterior do projeto. Duas dessas dependências (`@fastify/jwt`, `@fastify/static`) tinham vulnerabilidades conhecidas (moderada e alta). O `react-router` no frontend também não tinha nenhum `import` real — a navegação da SPA é feita com estado React puro (`view`), não com rotas de URL.
+**Correção:** todos removidos. `npm audit` no backend caiu de 12 pra 4 vulnerabilidades (as 4 restantes — `miniflare`, `sharp`, `undici`, `wrangler` — são só do toolchain de desenvolvimento do Wrangler, nunca rodam no Worker publicado; corrigi-las exigiria forçar um upgrade major do Wrangler com conflito de peer-dependency, então deixei registrado aqui em vez de arriscar quebrar o ambiente de deploy). No frontend, `npm audit` chegou a 0 vulnerabilidades (o `vite` também foi atualizado de 6.3.5 pra 6.4.3 dentro da mesma major, corrigindo 5 falhas do servidor de dev do Vite — que só roda localmente, nunca em produção).
+
+**Fase 2 (testes dinâmicos) não foi executada** — segue pendente de confirmação explícita do usuário, por ser um guardrail da própria skill `opsx-verify-security` (nunca rodar teste ativo contra produção sem consentimento consciente e separado).

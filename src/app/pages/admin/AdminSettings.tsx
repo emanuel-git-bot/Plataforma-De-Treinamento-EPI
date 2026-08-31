@@ -26,6 +26,7 @@ export function AdminSettings() {
   const [googleClientId, setGoogleClientId] = useState('');
   const [googleClientSecret, setGoogleClientSecret] = useState('');
   const [hasToken, setHasToken] = useState(false);
+  const [hasGoogleClientSecret, setHasGoogleClientSecret] = useState(false);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
 
@@ -40,7 +41,7 @@ export function AdminSettings() {
         setActiveGateway(response.activeGateway || 'pagbank');
         setHasToken(response.hasToken);
         setGoogleClientId(response.googleClientId || '');
-        setGoogleClientSecret(response.googleClientSecret || '');
+        setHasGoogleClientSecret(response.hasGoogleClientSecret);
       }
     } catch (err) {
       console.error('Failed to load settings', err);
@@ -58,6 +59,7 @@ export function AdminSettings() {
       });
       setMessage('Configurações de pagamento salvas com sucesso!');
       setGatewayToken('');
+      setGoogleClientSecret('');
       fetchSettings();
     } catch (err) {
       console.error(err);
@@ -160,7 +162,7 @@ export function AdminSettings() {
               <label className="text-xs font-mono text-muted-foreground block mb-1.5">GOOGLE CLIENT SECRET</label>
               <input
                 type="password"
-                placeholder="Opcional. Dependendo do fluxo, apenas o Client ID é necessário"
+                placeholder={hasGoogleClientSecret ? "******** (Client Secret já configurado)" : "Opcional. Dependendo do fluxo, apenas o Client ID é necessário"}
                 value={googleClientSecret}
                 onChange={(e) => setGoogleClientSecret(e.target.value)}
                 className="w-full bg-muted border border-border rounded-md px-4 py-2.5 text-sm text-foreground font-mono focus:outline-none focus:border-orange-500/50"

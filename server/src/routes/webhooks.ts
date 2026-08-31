@@ -3,6 +3,7 @@ import { getPrisma } from '../plugins/prisma.js';
 import { Bindings } from '../server.js';
 import { MercadoPagoConfig, Payment } from 'mercadopago';
 import { decrypt } from '../utils/crypto.js';
+import { secureAlphanumeric } from '../utils/random.js';
 
 export const webhookRoutes = new Hono<{ Bindings: Bindings }>();
 
@@ -78,7 +79,7 @@ webhookRoutes.post('/webhooks/mercadopago', async (c) => {
     const plan = await prisma.plan.findUnique({ where: { id: order.planId } });
     if (plan) {
       const vouchersToCreate = Array.from({ length: plan.voucherCount }).map(() => ({
-        code: `VTC-${order.companyId}-${Math.random().toString(36).substring(2, 8).toUpperCase()}`,
+        code: `VTC-${order.companyId}-${secureAlphanumeric(6).toUpperCase()}`,
         companyId: order.companyId as number,
         status: 'active'
       }));

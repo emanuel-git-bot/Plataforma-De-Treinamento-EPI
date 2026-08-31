@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { getPrisma } from '../plugins/prisma.js';
 import { authenticate, UserPayload } from '../middlewares/auth.js';
+import { secureDigits } from '../utils/random.js';
 import { Bindings } from '../server.js';
 
 export const classroomRoutes = new Hono<{ Bindings: Bindings, Variables: { user: UserPayload } }>();
@@ -233,7 +234,7 @@ classroomRoutes.post('/enrollments/:id/complete', authenticate, async (c) => {
 
     if (!existingCert) {
       const hash = crypto.randomUUID();
-      const code = `ST-${new Date().getFullYear()}-${Math.floor(Math.random() * 100000).toString().padStart(5, '0')}`;
+      const code = `ST-${new Date().getFullYear()}-${secureDigits(5)}`;
       
       await prisma.certificate.create({
         data: {
