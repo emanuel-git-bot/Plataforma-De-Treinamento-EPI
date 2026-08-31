@@ -16,6 +16,10 @@ Levantado durante o teste completo do site em 2026-08-28. Isso é uma lista pra 
 - **"Esqueci a senha" no login não faz nada.** Botão sem `onClick` nenhum (`LoginPage.tsx:112`). Não existe fluxo de recuperação de senha no backend (nenhum endpoint tipo `/auth/forgot-password`). Testado ao vivo: clicar nele não muda nada na tela.
 - **Sem navegação por URL (deep link).** O site inteiro roda com estado em memória (`view` no `App.tsx`), não com rotas de verdade — não dá pra compartilhar um link direto pra "/catalogo" ou "/login", recarregar a página sempre volta pra Home, e o botão voltar do navegador não funciona como esperado dentro do site. Pode ser intencional (é assim que o projeto começou, via Figma Make), mas vale saber que isso limita SEO e compartilhamento de links.
 
+### Fluxo B2B: empresa compra plano → funcionário não ganha curso nenhum (achado importante, precisa de decisão)
+- **Comprar um plano B2B só gera "vagas" na empresa, não acesso a curso.** Testei o fluxo inteiro de ponta a ponta (ver erros.md, item 33): empresa compra plano → recebe códigos de voucher → funcionário se cadastra com o código → funcionário fica vinculado à empresa, mas com **zero matrículas**. O modelo `Plan` e `Voucher` no banco não têm `courseId` — não existe like nenhum entre "quanto a empresa pagou" e "qual curso o funcionário pode acessar". Pra ter acesso, o funcionário precisaria pagar de novo, individualmente. Se a intenção é vender curso por curso pra empresas (o que o nome "voucher" sugere), isso precisa de uma mudança de schema (`courseId` em `Plan`, matrícula automática no cadastro com voucher) — decisão de produto, não fiz sozinho.
+- ~~**`POST /b2b/orders/simulate` ignora o cupom informado.**~~ **Corrigido** (ver erros.md, item 32).
+
 ### Pagamentos
 - **Gateway de pagamento real não configurado.** `SystemSettings.gatewayToken` está vazio nesta instância isolada da riscØ (esperado, é uma instância nova):
   - Pagamento via **cartão de crédito**: sempre simulado como aprovado (mock proposital no código, não bate numa API real).

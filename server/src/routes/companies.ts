@@ -37,12 +37,29 @@ companyRoutes.post('/b2b/orders/simulate', authenticate, async (c) => {
   const { planId, couponCode } = body;
   const plan = await prisma.plan.findUnique({ where: { id: Number(planId) } });
   if (!plan) return c.json({ error: 'Plano não encontrado' }, 404);
-  
+
+  let discount = 0;
+  let coupon = null;
+
+  if (couponCode) {
+    coupon = await prisma.coupon.findUnique({ where: { code: couponCode } });
+    if (coupon) {
+      if (coupon.validUntil && new Date() > coupon.validUntil) {
+        return c.json({ error: 'Cupom expirado' }, 400);
+      }
+      discount = (plan.price * coupon.discount) / 100;
+    } else {
+      return c.json({ error: 'Cupom inválido' }, 400);
+    }
+  }
+
+  const finalPrice = Math.max(0, plan.price - discount);
+
   return c.json({
     planPrice: plan.price,
-    discount: 0,
-    finalPrice: plan.price,
-    coupon: null
+    discount,
+    finalPrice,
+    coupon: coupon ? { id: coupon.id, code: coupon.code, discount: coupon.discount } : null
   });
 });
 
