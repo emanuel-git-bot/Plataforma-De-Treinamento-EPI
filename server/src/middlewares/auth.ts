@@ -22,6 +22,10 @@ export const authenticate = createMiddleware<{ Bindings: Bindings, Variables: { 
     return c.json({ error: 'Invalid token', details: e.message }, 401);
   }
   c.set('user', payload as UserPayload);
+  // Authenticated responses carry per-user data (orders, certificates, quiz
+  // progress) — never let a shared cache (CDN, corporate proxy) reuse one
+  // user's response for another.
+  c.header('Cache-Control', 'no-store');
   await next();
 });
 

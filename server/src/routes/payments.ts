@@ -23,6 +23,7 @@ paymentRoutes.post('/payments/checkout', authenticate, async (c) => {
   if (!paymentMethod) {
     return c.json({ error: 'Método de pagamento é obrigatório' }, 400);
   }
+  if (!Number.isInteger(courseId)) return c.json({ error: 'Course not found' }, 404);
 
   const course = await prisma.course.findUnique({ where: { id: courseId } });
   if (!course) return c.json({ error: 'Course not found' }, 404);

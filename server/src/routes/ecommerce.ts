@@ -27,7 +27,9 @@ ecommerceRoutes.post('/orders/simulate', authenticate, async (c) => {
   const prisma = getPrisma(c.env);
   const body = await c.req.json();
   const { planId, couponCode } = body;
-  
+
+  if (!Number.isInteger(planId)) return c.json({ error: 'Plano não encontrado' }, 404);
+
   const plan = await prisma.plan.findUnique({ where: { id: planId } });
   if (!plan) return c.json({ error: 'Plano não encontrado' }, 404);
 
@@ -65,6 +67,7 @@ ecommerceRoutes.post('/orders/checkout', authenticate, async (c) => {
   if (!paymentMethod) {
     return c.json({ error: 'Método de pagamento é obrigatório' }, 400);
   }
+  if (!Number.isInteger(planId)) return c.json({ error: 'Plano não encontrado' }, 404);
 
   const plan = await prisma.plan.findUnique({ where: { id: planId } });
   if (!plan) return c.json({ error: 'Plano não encontrado' }, 404);
@@ -82,7 +85,7 @@ ecommerceRoutes.post('/orders/checkout', authenticate, async (c) => {
   let discount = 0;
   let coupon = null;
 
-  if (couponId) {
+  if (Number.isInteger(couponId)) {
     coupon = await prisma.coupon.findUnique({ where: { id: couponId } });
     if (coupon) {
       if (coupon.validUntil && new Date() > coupon.validUntil) {

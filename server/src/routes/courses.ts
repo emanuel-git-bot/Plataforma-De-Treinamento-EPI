@@ -56,11 +56,13 @@ const SAFE_MODULE_FIELDS = {
 
 courseRoutes.get('/courses/:id', async (c) => {
   const prisma = getPrisma(c.env);
-  const id = c.req.param('id');
+  const id = Number(c.req.param('id'));
   const admin = await isAdminRequest(c);
 
+  if (!Number.isInteger(id)) return c.json({ error: 'Course not found' }, 404);
+
   const course = await prisma.course.findUnique({
-    where: { id: Number(id) },
+    where: { id },
     include: {
       modules: { orderBy: { order: 'asc' }, ...(admin ? {} : { select: SAFE_MODULE_FIELDS }) },
       courseSections: {

@@ -6,35 +6,28 @@ import { Bindings } from '../server.js';
 
 export const classroomRoutes = new Hono<{ Bindings: Bindings, Variables: { user: UserPayload } }>();
 
-classroomRoutes.post('/enrollments', authenticate, async (c) => {
-  const prisma = getPrisma(c.env);
-  const jwtUser = c.get('user');
-  const body = await c.req.json();
-  const { courseId } = body;
-
-  if (!courseId) {
-    return c.json({ error: 'courseId is required' }, 400);
+// Quiz modules store the answer key inline in `questions` (each item has a
+// `correctIndex`/`correct` field, set by AdminCourseEditor). Grading always
+// happens server-side in /quiz below — the client only needs question text
+// and options — so the raw field must never reach an enrolled student's
+// browser, or they could read every answer before attempting the quiz.
+function stripQuizAnswers<T extends { type: string; questions: string | null }>(module: T): T {
+  if (module.type !== 'quiz' || !module.questions) return module;
+  try {
+    const questions = JSON.parse(module.questions);
+    const sanitized = questions.map(({ correctIndex, correct, ...rest }: any) => rest);
+    return { ...module, questions: JSON.stringify(sanitized) };
+  } catch {
+    return module;
   }
+}
 
-  const existing = await prisma.enrollment.findFirst({
-    where: { userId: jwtUser.id, courseId: Number(courseId) }
-  });
-
-  if (existing) {
-    return c.json({ error: 'Você já está matriculado neste curso' }, 400);
-  }
-
-  const enrollment = await prisma.enrollment.create({
-    data: {
-      userId: jwtUser.id,
-      courseId: Number(courseId),
-      status: 'in_progress',
-      progress: 0
-    }
-  });
-
-  return c.json(enrollment);
-});
+// A non-numeric :id (e.g. "abc") passed straight to Prisma's `where: { id }`
+// throws instead of just not matching, crashing the request with a bare 500.
+function parseId(raw: string): number | null {
+  const n = Number(raw);
+  return Number.isInteger(n) ? n : null;
+}
 
 classroomRoutes.get('/users/me/enrollments', authenticate, async (c) => {
   const prisma = getPrisma(c.env);
@@ -77,11 +70,12 @@ classroomRoutes.get('/users/me/enrollments', authenticate, async (c) => {
 
 classroomRoutes.get('/enrollments/:id/progress', authenticate, async (c) => {
   const prisma = getPrisma(c.env);
-  const id = c.req.param('id');
+  const id = parseId(c.req.param('id'));
   const jwtUser = c.get('user');
-  
+  if (id === null) return c.json({ error: 'Invalid enrollment id' }, 400);
+
   const enrollment = await prisma.enrollment.findUnique({
-    where: { id: Number(id) },
+    where: { id },
     include: {
       screenTimeLogs: true,
       course: { 
@@ -100,19 +94,32 @@ classroomRoutes.get('/enrollments/:id/progress', authenticate, async (c) => {
     return c.json({ error: 'Access denied' }, 403);
   }
 
-  return c.json({ enrollment, progress: enrollment.progress, logs: enrollment.screenTimeLogs });
+  const sanitizedEnrollment = {
+    ...enrollment,
+    course: {
+      ...enrollment.course,
+      modules: enrollment.course.modules.map(stripQuizAnswers),
+      courseSections: enrollment.course.courseSections.map(section => ({
+        ...section,
+        modules: section.modules.map(stripQuizAnswers)
+      }))
+    }
+  };
+
+  return c.json({ enrollment: sanitizedEnrollment, progress: enrollment.progress, logs: enrollment.screenTimeLogs });
 });
 
 classroomRoutes.post('/enrollments/:id/ping', authenticate, async (c) => {
   const prisma = getPrisma(c.env);
-  const id = c.req.param('id');
+  const id = parseId(c.req.param('id'));
   const jwtUser = c.get('user');
   const body = await c.req.json();
   const { moduleId } = body;
 
+  if (id === null) return c.json({ error: 'Invalid enrollment id' }, 400);
   if (!moduleId) return c.json({ error: 'moduleId is required' }, 400);
 
-  const ownedEnrollment = await prisma.enrollment.findUnique({ where: { id: Number(id) } });
+  const ownedEnrollment = await prisma.enrollment.findUnique({ where: { id } });
   if (!ownedEnrollment || ownedEnrollment.userId !== jwtUser.id) {
     return c.json({ error: 'Access denied' }, 403);
   }
@@ -120,12 +127,12 @@ classroomRoutes.post('/enrollments/:id/ping', authenticate, async (c) => {
   const increment = body.timeSpent ? Number(body.timeSpent) : 5;
 
   let log = await prisma.screenTimeLog.findFirst({
-    where: { enrollmentId: Number(id), moduleId: Number(moduleId) }
+    where: { enrollmentId: id, moduleId: Number(moduleId) }
   });
 
   if (!log) {
     log = await prisma.screenTimeLog.create({
-      data: { enrollmentId: Number(id), moduleId: Number(moduleId), timeSpent: increment }
+      data: { enrollmentId: id, moduleId: Number(moduleId), timeSpent: increment }
     });
   } else {
     log = await prisma.screenTimeLog.update({
@@ -151,14 +158,15 @@ classroomRoutes.post('/enrollments/:id/ping', authenticate, async (c) => {
 
 classroomRoutes.post('/enrollments/:id/quiz', authenticate, async (c) => {
   const prisma = getPrisma(c.env);
-  const id = c.req.param('id');
+  const id = parseId(c.req.param('id'));
   const jwtUser = c.get('user');
   const body = await c.req.json();
   const { moduleId, answers } = body;
 
+  if (id === null) return c.json({ error: 'Invalid enrollment id' }, 400);
   if (!moduleId || !answers) return c.json({ error: 'moduleId and answers are required' }, 400);
 
-  const ownedEnrollment = await prisma.enrollment.findUnique({ where: { id: Number(id) } });
+  const ownedEnrollment = await prisma.enrollment.findUnique({ where: { id } });
   if (!ownedEnrollment || ownedEnrollment.userId !== jwtUser.id) {
     return c.json({ error: 'Access denied' }, 403);
   }
@@ -188,12 +196,12 @@ classroomRoutes.post('/enrollments/:id/quiz', authenticate, async (c) => {
 
   if (isPassed) {
     let log = await prisma.screenTimeLog.findFirst({
-      where: { enrollmentId: Number(id), moduleId: Number(moduleId) }
+      where: { enrollmentId: id, moduleId: Number(moduleId) }
     });
 
     if (!log) {
       await prisma.screenTimeLog.create({
-        data: { enrollmentId: Number(id), moduleId: Number(moduleId), timeSpent: 0, completed: true }
+        data: { enrollmentId: id, moduleId: Number(moduleId), timeSpent: 0, completed: true }
       });
     } else if (!log.completed) {
       await prisma.screenTimeLog.update({
@@ -208,18 +216,20 @@ classroomRoutes.post('/enrollments/:id/quiz', authenticate, async (c) => {
 
 classroomRoutes.post('/enrollments/:id/complete', authenticate, async (c) => {
   const prisma = getPrisma(c.env);
-  const id = c.req.param('id');
+  const id = parseId(c.req.param('id'));
   const jwtUser = c.get('user');
 
+  if (id === null) return c.json({ error: 'Invalid enrollment id' }, 400);
+
   const enrollment = await prisma.enrollment.findUnique({
-    where: { id: Number(id) },
+    where: { id },
     include: { course: { include: { _count: { select: { modules: true } } } } }
   });
 
   if (!enrollment) return c.json({ error: 'Enrollment not found' }, 404);
   if (enrollment.userId !== jwtUser.id) return c.json({ error: 'Access denied' }, 403);
 
-  const logs = await prisma.screenTimeLog.findMany({ where: { enrollmentId: Number(id), completed: true } });
+  const logs = await prisma.screenTimeLog.findMany({ where: { enrollmentId: id, completed: true } });
   const progress = (logs.length / enrollment.course._count.modules) * 100;
   
   if (progress >= 100 || logs.length >= enrollment.course._count.modules) {

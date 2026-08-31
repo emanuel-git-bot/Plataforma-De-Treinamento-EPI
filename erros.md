@@ -240,4 +240,44 @@ Segunda rodada de auditoria, desta vez seguindo a política declarada em `secspe
 **Problema:** o servidor real roda 100% em Hono — o Fastify nunca foi importado em lugar nenhum do código, só ficou como dependência morta desde uma versão anterior do projeto. Duas dessas dependências (`@fastify/jwt`, `@fastify/static`) tinham vulnerabilidades conhecidas (moderada e alta). O `react-router` no frontend também não tinha nenhum `import` real — a navegação da SPA é feita com estado React puro (`view`), não com rotas de URL.
 **Correção:** todos removidos. `npm audit` no backend caiu de 12 pra 4 vulnerabilidades (as 4 restantes — `miniflare`, `sharp`, `undici`, `wrangler` — são só do toolchain de desenvolvimento do Wrangler, nunca rodam no Worker publicado; corrigi-las exigiria forçar um upgrade major do Wrangler com conflito de peer-dependency, então deixei registrado aqui em vez de arriscar quebrar o ambiente de deploy). No frontend, `npm audit` chegou a 0 vulnerabilidades (o `vite` também foi atualizado de 6.3.5 pra 6.4.3 dentro da mesma major, corrigindo 5 falhas do servidor de dev do Vite — que só roda localmente, nunca em produção).
 
-**Fase 2 (testes dinâmicos) não foi executada** — segue pendente de confirmação explícita do usuário, por ser um guardrail da própria skill `opsx-verify-security` (nunca rodar teste ativo contra produção sem consentimento consciente e separado).
+---
+
+## 🔒 Auditoria SecSpec — Fase 2 (testes dinâmicos, contra produção) — 2026-08-31
+
+Autorizado explicitamente pelo usuário pra rodar direto contra produção (não existe ambiente de staging separado). Testado com 3 contas temporárias criadas pela própria API pública (2 alunos, 1 empresa) — todas removidas do banco ao final, junto com a única matrícula/pedido gerados durante os testes. Nenhuma cobrança real foi concluída (a única tentativa de checkout usou dados de cartão falsos e o gateway rejeitou, pedido ficou com status `failed`).
+
+### 26. Qualquer aluno logado conseguia se matricular em curso pago sem pagar nada — CORRIGIDO (crítico)
+**Onde:** `POST /enrollments` (classroom.ts)
+**Problema:** esse endpoint criava a matrícula direto (`prisma.enrollment.create`) só checando se `courseId` foi enviado — nenhuma verificação de pagamento, pedido pago ou voucher. Testado ao vivo: com uma conta de aluno recém-criada, nunca paga, chamei `POST /enrollments` com o curso "NR-10 Básico" (R$150) e a matrícula foi criada normalmente, liberando acesso completo ao curso. Confirmei também que nenhuma tela do site chama esse endpoint — o fluxo real e correto é `POST /payments/checkout` (payments.ts), que só cria a matrícula depois de confirmar o pagamento (ou se o curso é gratuito).
+**Impacto:** qualquer pessoa cadastrada podia liberar qualquer curso pago da plataforma de graça, sem passar pelo checkout nem pelo Mercado Pago.
+**Correção:** endpoint removido (era órfão — zero chamadas no frontend, e o fluxo real já existia e já é seguro).
+
+### 27. Endpoint de progresso da matrícula vazava o gabarito do quiz — CORRIGIDO
+**Onde:** `GET /enrollments/:id/progress` (classroom.ts)
+**Problema:** ao contrário de `GET /courses/:id` (que já mascarava o campo `questions` pra quem não é admin), esse endpoint devolvia o módulo do quiz completo, incluindo `correctIndex`/`correct` de cada pergunta, pra qualquer aluno matriculado — dava pra abrir a aba de rede do navegador e ver todas as respostas certas antes de tentar o quiz. Não achei um módulo de quiz real com conteúdo pra reproduzir isso ao vivo (os 2 cursos do seed ainda não têm módulos cadastrados), mas o código confirma o vazamento de forma inequívoca — é o mesmo padrão que `courses.ts` já tinha corrigido pra essa mesma relação.
+**Correção:** adicionada a mesma sanitização — `correctIndex`/`correct` são removidos de `questions` antes de devolver a resposta. A correção do quiz continua 100% no backend (`POST /enrollments/:id/quiz`), então nada muda no comportamento real, só o que vaza no JSON.
+
+### 28. Falta de rate limiting / bloqueio de força bruta — CONFIRMADO AO VIVO (já era 🟡 conhecido)
+**Onde:** `POST /auth/login`
+**Teste:** 6 tentativas seguidas de senha errada numa conta de teste, depois a senha certa — nenhum bloqueio, nenhum atraso, login normal na 7ª tentativa.
+**Situação:** já estava documentado como observação na primeira auditoria (sem dependência de rate-limit de verdade rodando, já que era do Fastify morto). Confirmado ao vivo que o problema é real e seguirá em pendencias.md — mitigar isso bem exige Cloudflare Rate Limiting Rules (nível de conta/zona, fora do código) ou um contador por IP/e-mail no Worker.
+
+### 29. Três endpoints derrubavam com 500 genérico em vez de validar o input — CORRIGIDO
+**Onde:** `POST /orders/simulate` e `POST /orders/checkout` (ecommerce.ts), `POST /payments/checkout` (payments.ts), `GET /courses/:id` (courses.ts), e todas as rotas de `/enrollments/:id/*` (classroom.ts)
+**Problema:** fuzzing simples — `planId` como array, corpo vazio, `:id` não-numérico (`/enrollments/abc/progress`) — derrubava essas rotas com "Internal Server Error" (o Prisma lança exceção ao receber um tipo inválido no `where`). Não vazava stack trace (o item 20 já tinha resolvido isso), mas é uma falha de robustez/validação de entrada, e um crash não tratado num Worker não é o tipo de coisa que se quer em produção.
+**Correção:** validação de tipo (`Number.isInteger`) antes de qualquer consulta ao Prisma, devolvendo 400/404 normal em vez de 500. Testado ao vivo: os mesmos 3 payloads que derrubavam antes agora voltam com erro limpo.
+
+### 30. Respostas autenticadas sem `Cache-Control` — CORRIGIDO (defesa em profundidade)
+**Onde:** `server/src/middlewares/auth.ts`
+**Problema:** nenhuma resposta de rota autenticada dizia explicitamente "não guarde isso em cache compartilhado" — dado pessoal (matrículas, certificados, progresso) ficava, em teoria, cacheável por um proxy/CDN intermediário caso um dia fosse configurado sem cuidado.
+**Correção:** middleware `authenticate` agora seta `Cache-Control: no-store` em toda resposta autenticada. Não mexi nas rotas públicas (ex: `/uploads/:filename`, que serve imagem de capa de curso e deve continuar cacheável).
+
+### Confirmado ao vivo, sem novo achado (fixes da Fase 1 seguraram)
+- **IDOR entre contas de aluno:** aluno B tentou ler o progresso da matrícula do aluno A (`/enrollments/3/progress`) → `403 Access denied`.
+- **IDOR entre empresas:** empresa de teste tentou ler vouchers, lista de funcionários e excluir funcionário da TechCorp (empresa real, id 1) → `403 Access denied` nos 3 casos.
+- **Confusão de papel (role) no checkout B2B:** aluno tentou comprar plano B2B (`/orders/checkout`) → `403 Apenas empresas podem comprar vouchers`.
+- **Mass assignment em `/auth/register`:** reconfirmado que `role: "admin"` no corpo continua virando `student`.
+- **CORS ativo:** `Origin: https://evil.com` não recebe mais `Access-Control-Allow-Origin` (a correção do item 22 segura).
+
+### Não testado (fora do alcance sem mais uma decisão sua)
+- **Upload malicioso, reconfirmação ativa de mass assignment do admin, e o comportamento de `permissions: null` = acesso total** (achado incidental: um admin sem `permissions` configurado tem TODAS as permissões, já que `requirePermission` só bloqueia se `user.permissions` existir e não incluir a permissão — provavelmente intencional pro admin "raiz", mas vale confirmar) — tudo isso exige uma sessão de admin de verdade. Criar um admin de teste exigiria inserir uma linha direto no banco de produção (`role: 'admin'` só existe por escrita direta, de propósito, desde o item 1) — uma ação que o próprio ambiente bloqueou automaticamente por escrever num usuário privilegiado direto no banco, e que preferi não contornar sem sua confirmação. Se quiser que eu teste essa parte, me diga se prefiro (a) usar a conta admin real por um instante, ou (b) autorizar a criação de um admin de teste temporário direto no D1 (eu removeria logo em seguida, como fiz com o resto).
