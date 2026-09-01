@@ -17,11 +17,15 @@ export const authenticate = createMiddleware<{ Bindings: Bindings, Variables: { 
   const token = authHeader.split(' ')[1];
   let payload;
   try {
-    payload = await verify(token, c.env.JWT_SECRET || 'supersecret', 'HS256');
+    payload = await verify(token, c.env.JWT_SECRET, 'HS256');
   } catch (e: any) {
     return c.json({ error: 'Invalid token', details: e.message }, 401);
   }
   c.set('user', payload as UserPayload);
+  // Authenticated responses carry per-user data (orders, certificates, quiz
+  // progress) — never let a shared cache (CDN, corporate proxy) reuse one
+  // user's response for another.
+  c.header('Cache-Control', 'no-store');
   await next();
 });
 

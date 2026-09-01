@@ -85,9 +85,9 @@ export function B2BDashboard({ user }: { user: AppUser }) {
   ];
 
   const pieData = [
-    { name: "Certificados", value: 3, color: "#10B981" },
-    { name: "Em andamento", value: 2, color: "#F59E0B" },
-    { name: "Pendente", value: 1, color: "#374151" },
+    { name: "Certificados", value: employees.filter((e) => e.status === "certified").length, color: "#10B981" },
+    { name: "Em andamento", value: employees.filter((e) => e.status === "in_progress").length, color: "#F97316" },
+    { name: "Pendente", value: employees.filter((e) => e.status === "pending").length, color: "#374151" },
   ];
 
   const voucherList = vouchers.map(v => ({
@@ -149,8 +149,8 @@ export function B2BDashboard({ user }: { user: AppUser }) {
       <div className="flex items-start justify-between mb-8">
         <div>
           <div className="flex items-center gap-2 mb-2">
-            <div className="w-8 h-8 bg-amber-500/10 rounded-lg flex items-center justify-center">
-              <Building2 size={16} className="text-amber-400" />
+            <div className="w-8 h-8 bg-orange-500/10 rounded-lg flex items-center justify-center">
+              <Building2 size={16} className="text-orange-400" />
             </div>
             <span className="text-xs font-mono text-muted-foreground">Painel B2B — RH</span>
           </div>
@@ -158,7 +158,7 @@ export function B2BDashboard({ user }: { user: AppUser }) {
             {user.company || "Minha Empresa"}
           </h1>
           <p className="text-muted-foreground text-sm">
-            50 vagas · {employees.length} colaboradores
+            {vouchers.length} vagas · {employees.length} colaboradores
           </p>
         </div>
         <div className="flex gap-3">
@@ -167,7 +167,7 @@ export function B2BDashboard({ user }: { user: AppUser }) {
           </button>
           <button
             onClick={() => setTab("search")}
-            className="flex items-center gap-2 px-4 py-2 bg-amber-500 hover:bg-amber-400 text-[#090D18] text-sm font-semibold rounded-md transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-orange-500 hover:bg-orange-400 text-[#120E0A] text-sm font-semibold rounded-md transition-colors"
           >
             <UserPlus size={14} /> Adicionar colaborador
           </button>
@@ -183,7 +183,7 @@ export function B2BDashboard({ user }: { user: AppUser }) {
             className={cn(
               "px-5 py-3 text-sm font-medium transition-colors -mb-px border-b-2",
               tab === t.k
-                ? "border-amber-400 text-amber-400"
+                ? "border-orange-400 text-orange-400"
                 : "border-transparent text-muted-foreground hover:text-foreground"
             )}
           >
@@ -198,9 +198,9 @@ export function B2BDashboard({ user }: { user: AppUser }) {
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             {[
               { label: "Certificados", value: employees.filter((e) => e.status === "certified").length, color: "text-emerald-400", icon: <Award size={16} /> },
-              { label: "Em andamento", value: employees.filter((e) => e.status === "in_progress").length, color: "text-amber-400", icon: <TrendingUp size={16} /> },
+              { label: "Em andamento", value: employees.filter((e) => e.status === "in_progress").length, color: "text-orange-400", icon: <TrendingUp size={16} /> },
               { label: "Pendentes", value: employees.filter((e) => e.status === "pending").length, color: "text-slate-400", icon: <AlertTriangle size={16} /> },
-              { label: "Vagas disponíveis", value: 50 - vouchers.length, color: "text-blue-400", icon: <Users size={16} /> },
+              { label: "Vagas disponíveis", value: vouchers.filter(v => !v.userId).length, color: "text-blue-400", icon: <Users size={16} /> },
             ].map((k) => (
               <div key={k.label} className="bg-card border border-border rounded-lg p-5">
                 <div className={cn("mb-3", k.color)}>{k.icon}</div>
@@ -217,15 +217,15 @@ export function B2BDashboard({ user }: { user: AppUser }) {
                 <AreaChart data={CHART_MONTHLY.map((d) => ({ month: d.month, concluídos: d.concluidos, matriculados: d.matriculas }))}>
                   <defs>
                     <linearGradient id="grad2" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#F59E0B" stopOpacity={0.15} />
-                      <stop offset="95%" stopColor="#F59E0B" stopOpacity={0} />
+                      <stop offset="5%" stopColor="#F97316" stopOpacity={0.15} />
+                      <stop offset="95%" stopColor="#F97316" stopOpacity={0} />
                     </linearGradient>
                   </defs>
                   <CartesianGrid stroke="rgba(255,255,255,0.05)" vertical={false} />
                   <XAxis dataKey="month" tick={{ fill: "#64748B", fontSize: 11 }} axisLine={false} tickLine={false} />
                   <YAxis tick={{ fill: "#64748B", fontSize: 11 }} axisLine={false} tickLine={false} />
-                  <Tooltip contentStyle={{ background: "#111827", border: "1px solid rgba(255,255,255,0.07)", borderRadius: 8, fontSize: 12 }} labelStyle={{ color: "#E2E8F0" }} />
-                  <Area type="monotone" dataKey="concluídos" stroke="#F59E0B" fill="url(#grad2)" strokeWidth={2} dot={false} />
+                  <Tooltip contentStyle={{ background: "#1C1712", border: "1px solid rgba(255,255,255,0.07)", borderRadius: 8, fontSize: 12 }} labelStyle={{ color: "#F2EDE7" }} />
+                  <Area type="monotone" dataKey="concluídos" stroke="#F97316" fill="url(#grad2)" strokeWidth={2} dot={false} />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
@@ -265,7 +265,7 @@ export function B2BDashboard({ user }: { user: AppUser }) {
                 value={searchEmp}
                 onChange={(e) => setSearchEmp(e.target.value)}
                 placeholder="Buscar colaborador..."
-                className="w-full bg-card border border-border rounded-md pl-9 pr-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-amber-500/50"
+                className="w-full bg-card border border-border rounded-md pl-9 pr-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-orange-500/50"
               />
             </div>
           </div>
@@ -299,7 +299,7 @@ export function B2BDashboard({ user }: { user: AppUser }) {
                       <div className="flex items-center gap-2 w-32">
                         <div className="flex-1 bg-muted rounded-full h-1.5">
                           <div
-                            className={cn("h-1.5 rounded-full", emp.progress === 100 ? "bg-emerald-400" : emp.progress > 0 ? "bg-amber-400" : "bg-muted-foreground/30")}
+                            className={cn("h-1.5 rounded-full", emp.progress === 100 ? "bg-emerald-400" : emp.progress > 0 ? "bg-orange-400" : "bg-muted-foreground/30")}
                             style={{ width: `${emp.progress}%` }}
                           />
                         </div>
@@ -337,7 +337,7 @@ export function B2BDashboard({ user }: { user: AppUser }) {
               { label: "Disponíveis", value: `${vouchers.filter(v => !v.userId).length}`, icon: <Tag size={16} />, sub: "Prontos para distribuir" },
             ].map((s) => (
               <div key={s.label} className="bg-card border border-border rounded-lg p-5">
-                <div className="text-amber-400 mb-3">{s.icon}</div>
+                <div className="text-orange-400 mb-3">{s.icon}</div>
                 <div className="font-['Barlow_Condensed'] text-4xl font-bold text-foreground">{s.value}</div>
                 <div className="text-sm text-foreground mt-1">{s.label}</div>
                 <div className="text-xs text-muted-foreground font-mono">{s.sub}</div>
@@ -350,9 +350,9 @@ export function B2BDashboard({ user }: { user: AppUser }) {
             <div className="flex gap-3">
               <input
                 placeholder="email@empresa.com, email2@..."
-                className="flex-1 bg-muted border border-border rounded-md px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-amber-500/50"
+                className="flex-1 bg-muted border border-border rounded-md px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-orange-500/50"
               />
-              <button className="px-4 py-2.5 bg-amber-500 hover:bg-amber-400 text-[#090D18] text-sm font-semibold rounded-md transition-colors flex items-center gap-2">
+              <button className="px-4 py-2.5 bg-orange-500 hover:bg-orange-400 text-[#120E0A] text-sm font-semibold rounded-md transition-colors flex items-center gap-2">
                 <Upload size={14} /> Enviar
               </button>
             </div>
@@ -380,7 +380,11 @@ export function B2BDashboard({ user }: { user: AppUser }) {
                     <td className="px-5 py-3">
                       <div className="flex items-center gap-2">
                         <span className="font-mono text-sm text-foreground">{v.code}</span>
-                        <button className="text-muted-foreground hover:text-foreground transition-colors">
+                        <button
+                          onClick={() => navigator.clipboard.writeText(v.code)}
+                          className="text-muted-foreground hover:text-foreground transition-colors"
+                          title="Copiar código"
+                        >
                           <Copy size={12} />
                         </button>
                       </div>
@@ -421,13 +425,13 @@ export function B2BDashboard({ user }: { user: AppUser }) {
                 value={searchNew}
                 onChange={(e) => setSearchNew(e.target.value)}
                 placeholder="E-mail ou nome do funcionário..."
-                className="w-full bg-card border border-border rounded-md pl-9 pr-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-amber-500/50"
+                className="w-full bg-card border border-border rounded-md pl-9 pr-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-orange-500/50"
                 onKeyDown={(e) => e.key === "Enter" && searchEmployee()}
               />
             </div>
             <button
               onClick={searchEmployee}
-              className="px-5 py-2.5 bg-amber-500 hover:bg-amber-400 text-[#090D18] text-sm font-semibold rounded-md transition-colors"
+              className="px-5 py-2.5 bg-orange-500 hover:bg-orange-400 text-[#120E0A] text-sm font-semibold rounded-md transition-colors"
             >
               Buscar
             </button>
@@ -435,7 +439,7 @@ export function B2BDashboard({ user }: { user: AppUser }) {
 
           {foundEmployee === null && (
             <div className="bg-card border border-border rounded-lg p-6 text-center">
-              <AlertTriangle size={28} className="text-amber-400 mx-auto mb-3" />
+              <AlertTriangle size={28} className="text-orange-400 mx-auto mb-3" />
               <p className="text-foreground font-medium mb-1">Nenhum funcionário encontrado</p>
               <p className="text-muted-foreground text-sm">
                 Verifique se o e-mail está correto e se o funcionário já criou sua conta.
@@ -470,7 +474,7 @@ export function B2BDashboard({ user }: { user: AppUser }) {
                 ) : (
                   <button
                     onClick={() => setLinkedIds((ids) => [...ids, foundEmployee.id])}
-                    className="flex items-center gap-2 px-4 py-2 bg-amber-500 hover:bg-amber-400 text-[#090D18] text-sm font-semibold rounded-md transition-colors shrink-0"
+                    className="flex items-center gap-2 px-4 py-2 bg-orange-500 hover:bg-orange-400 text-[#120E0A] text-sm font-semibold rounded-md transition-colors shrink-0"
                   >
                     <Link2 size={14} /> Vincular
                   </button>
@@ -496,7 +500,7 @@ export function B2BDashboard({ user }: { user: AppUser }) {
                 "O progresso fica visível neste painel",
               ].map((s, i) => (
                 <li key={i} className="flex items-start gap-2">
-                  <span className="w-5 h-5 rounded-full bg-amber-500/20 text-amber-400 text-xs flex items-center justify-center shrink-0 mt-0.5 font-mono">
+                  <span className="w-5 h-5 rounded-full bg-orange-500/20 text-orange-400 text-xs flex items-center justify-center shrink-0 mt-0.5 font-mono">
                     {i + 1}
                   </span>
                   {s}
@@ -517,7 +521,7 @@ export function B2BDashboard({ user }: { user: AppUser }) {
               <p className="text-muted-foreground mb-6">Os vouchers foram adicionados à sua conta e já podem ser distribuídos para a equipe.</p>
               <button
                 onClick={() => { setCheckoutSuccess(false); setTab("vouchers"); }}
-                className="px-6 py-2.5 bg-amber-500 hover:bg-amber-400 text-[#090D18] font-semibold rounded-md transition-colors"
+                className="px-6 py-2.5 bg-orange-500 hover:bg-orange-400 text-[#120E0A] font-semibold rounded-md transition-colors"
               >
                 Ver meus vouchers
               </button>
@@ -533,7 +537,7 @@ export function B2BDashboard({ user }: { user: AppUser }) {
                       onClick={() => { setSelectedPlanId(p.id); setSimData(null); }}
                       className={cn(
                         "p-4 rounded-lg border cursor-pointer transition-colors",
-                        selectedPlanId === p.id ? "bg-amber-500/10 border-amber-500 text-amber-400" : "bg-card border-border hover:border-white/20 text-foreground"
+                        selectedPlanId === p.id ? "bg-orange-500/10 border-orange-500 text-orange-400" : "bg-card border-border hover:border-white/20 text-foreground"
                       )}
                     >
                       <div className="flex justify-between items-center mb-1">
@@ -554,7 +558,7 @@ export function B2BDashboard({ user }: { user: AppUser }) {
                 <div className="mb-4">
                   <label className="text-xs font-mono text-muted-foreground block mb-1.5">MÉTODO DE PAGAMENTO</label>
                   <select 
-                    className="w-full bg-muted border border-border rounded-md px-3 py-2 text-sm text-foreground focus:border-amber-500/50 outline-none mb-4"
+                    className="w-full bg-muted border border-border rounded-md px-3 py-2 text-sm text-foreground focus:border-orange-500/50 outline-none mb-4"
                     value={paymentMethod}
                     onChange={(e) => setPaymentMethod(e.target.value as any)}
                   >
@@ -568,7 +572,7 @@ export function B2BDashboard({ user }: { user: AppUser }) {
                       value={couponCode}
                       onChange={e => { setCouponCode(e.target.value); setSimData(null); }}
                       placeholder="Ex: PROMO20"
-                      className="flex-1 bg-muted border border-border rounded-md px-3 py-2 text-sm text-foreground focus:border-amber-500/50 outline-none"
+                      className="flex-1 bg-muted border border-border rounded-md px-3 py-2 text-sm text-foreground focus:border-orange-500/50 outline-none"
                     />
                     <button
                       onClick={handleSimulate}
@@ -604,7 +608,7 @@ export function B2BDashboard({ user }: { user: AppUser }) {
                       <span className="text-xs font-mono text-muted-foreground truncate flex-1">{pixData.paymentUrl}</span>
                       <button 
                         onClick={() => navigator.clipboard.writeText(pixData.paymentUrl)}
-                        className="text-amber-400 hover:text-amber-300"
+                        className="text-orange-400 hover:text-orange-300"
                         title="Copiar código"
                       >
                         <Copy size={14} />
@@ -616,7 +620,7 @@ export function B2BDashboard({ user }: { user: AppUser }) {
                   <button
                     onClick={handleCheckout}
                     disabled={!simData || checkoutLoading}
-                    className="w-full mt-6 py-3 bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-[#090D18] font-bold rounded-md transition-colors flex items-center justify-center gap-2"
+                    className="w-full mt-6 py-3 bg-orange-500 hover:bg-orange-400 disabled:opacity-50 text-[#120E0A] font-bold rounded-md transition-colors flex items-center justify-center gap-2"
                   >
                     {checkoutLoading && <Loader2 size={16} className="animate-spin" />}
                     Finalizar Compra

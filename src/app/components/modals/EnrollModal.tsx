@@ -68,7 +68,7 @@ export function EnrollModal({
       if (response.paymentStatus === 'pending' && response.qrCodeUrl) {
         setPixData({ qrCodeUrl: response.qrCodeUrl, paymentUrl: response.paymentUrl });
       } else {
-        setEnrollmentId(response.orderId); // We can just pass the order ID
+        setEnrollmentId(response.enrollmentId ?? null);
         setDone(true);
       }
     } catch (err: any) {
@@ -96,7 +96,7 @@ export function EnrollModal({
             </p>
             <button
               onClick={() => enrollmentId && onSuccess(enrollmentId)}
-              className="w-full py-3 bg-amber-500 hover:bg-amber-400 text-[#090D18] font-semibold rounded-md transition-colors flex items-center justify-center gap-2"
+              className="w-full py-3 bg-orange-500 hover:bg-orange-400 text-[#120E0A] font-semibold rounded-md transition-colors flex items-center justify-center gap-2"
             >
               <PlayCircle size={16} /> Começar agora
             </button>
@@ -126,7 +126,7 @@ export function EnrollModal({
                   className={cn(
                     "flex-1 py-3 text-sm font-medium transition-colors border-b-2 -mb-px",
                     tab === t
-                      ? "border-amber-400 text-amber-400"
+                      ? "border-orange-400 text-orange-400"
                       : "border-transparent text-muted-foreground hover:text-foreground"
                   )}
                 >
@@ -140,7 +140,7 @@ export function EnrollModal({
                 <div>
                   <div className="flex items-center justify-between p-4 bg-muted rounded-lg mb-4">
                     <span className="text-sm text-muted-foreground">Valor do curso</span>
-                    <span className="font-['Barlow_Condensed'] text-2xl font-bold text-amber-400">
+                    <span className="font-['Barlow_Condensed'] text-2xl font-bold text-orange-400">
                       R$ {course.price}
                     </span>
                   </div>
@@ -148,7 +148,7 @@ export function EnrollModal({
                   <div className="mb-4">
                     <label className="text-xs font-mono text-muted-foreground block mb-1.5">MÉTODO DE PAGAMENTO</label>
                     <select 
-                      className="w-full bg-muted border border-border rounded-md px-3 py-2 text-sm text-foreground focus:border-amber-500/50 outline-none"
+                      className="w-full bg-muted border border-border rounded-md px-3 py-2 text-sm text-foreground focus:border-orange-500/50 outline-none"
                       value={paymentMethod}
                       onChange={(e) => setPaymentMethod(e.target.value as any)}
                     >
@@ -165,7 +165,7 @@ export function EnrollModal({
                           value={cardNumber}
                           onChange={(e) => setCardNumber(e.target.value)}
                           placeholder="1234 5678 9012 3456"
-                          className="w-full bg-muted border border-border rounded-md px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-amber-500/50 font-mono"
+                          className="w-full bg-muted border border-border rounded-md px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-orange-500/50 font-mono"
                         />
                       </div>
                       <div className="grid grid-cols-2 gap-3">
@@ -175,7 +175,7 @@ export function EnrollModal({
                             value={cardExpiry}
                             onChange={(e) => setCardExpiry(e.target.value)}
                             placeholder="MM/AA"
-                            className="w-full bg-muted border border-border rounded-md px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-amber-500/50 font-mono"
+                            className="w-full bg-muted border border-border rounded-md px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-orange-500/50 font-mono"
                           />
                         </div>
                         <div>
@@ -184,7 +184,7 @@ export function EnrollModal({
                             value={cardCvv}
                             onChange={(e) => setCardCvv(e.target.value)}
                             placeholder="•••"
-                            className="w-full bg-muted border border-border rounded-md px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-amber-500/50 font-mono"
+                            className="w-full bg-muted border border-border rounded-md px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-orange-500/50 font-mono"
                           />
                         </div>
                       </div>
@@ -204,7 +204,7 @@ export function EnrollModal({
                     <button
                       onClick={handleCheckout}
                       disabled={loading}
-                      className="w-full py-3 mt-4 bg-amber-500 hover:bg-amber-400 disabled:opacity-60 text-[#090D18] font-semibold rounded-md transition-colors flex items-center justify-center gap-2"
+                      className="w-full py-3 mt-4 bg-orange-500 hover:bg-orange-400 disabled:opacity-60 text-[#120E0A] font-semibold rounded-md transition-colors flex items-center justify-center gap-2"
                     >
                       {loading ? <Loader2 className="animate-spin" size={14} /> : <Lock size={14} />} 
                       {course.price > 0 ? `Pagar R$ ${course.price}` : 'Matricular-se grátis'}
@@ -236,7 +236,7 @@ export function EnrollModal({
                           ? "border-emerald-500/50"
                           : voucherStatus === "error"
                           ? "border-red-500/50"
-                          : "border-border focus:border-amber-500/50"
+                          : "border-border focus:border-orange-500/50"
                       )}
                     />
                     {voucherStatus === "error" && (
@@ -251,7 +251,7 @@ export function EnrollModal({
                   <button
                     onClick={applyVoucher}
                     disabled={loading}
-                    className="w-full py-3 bg-amber-500 hover:bg-amber-400 disabled:opacity-60 text-[#090D18] font-semibold rounded-md transition-colors flex items-center justify-center gap-2"
+                    className="w-full py-3 bg-orange-500 hover:bg-orange-400 disabled:opacity-60 text-[#120E0A] font-semibold rounded-md transition-colors flex items-center justify-center gap-2"
                   >
                     {loading ? <Loader2 className="animate-spin" size={14} /> : <TicketCheck size={14} />} 
                     Ativar código
@@ -259,7 +259,7 @@ export function EnrollModal({
                   <p className="text-xs text-muted-foreground mt-3 text-center">
                     Não tem código?{" "}
                     <button
-                      className="text-amber-400 hover:text-amber-300"
+                      className="text-orange-400 hover:text-orange-300"
                       onClick={() => setTab("buy")}
                     >
                       Compre o acesso

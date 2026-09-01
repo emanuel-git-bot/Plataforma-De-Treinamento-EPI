@@ -62,7 +62,7 @@ export function AdminCourses({ onEdit }: { onEdit: (id: number) => void }) {
         </div>
         <button
           onClick={handleCreate}
-          className="flex items-center gap-2 px-4 py-2 bg-amber-500 hover:bg-amber-400 text-[#090D18] text-sm font-semibold rounded-md transition-colors"
+          className="flex items-center gap-2 px-4 py-2 bg-orange-500 hover:bg-orange-400 text-[#120E0A] text-sm font-semibold rounded-md transition-colors"
         >
           <Plus size={14} /> Novo curso
         </button>
@@ -74,7 +74,7 @@ export function AdminCourses({ onEdit }: { onEdit: (id: number) => void }) {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Buscar cursos..."
-          className="w-full bg-card border border-border rounded-md pl-9 pr-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-amber-500/50"
+          className="w-full bg-card border border-border rounded-md pl-9 pr-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-orange-500/50"
         />
       </div>
 
@@ -126,7 +126,7 @@ export function AdminCourses({ onEdit }: { onEdit: (id: number) => void }) {
                   </span>
                 </td>
                 <td className="px-5 py-4 hidden lg:table-cell">
-                  <span className="font-mono text-sm text-amber-400">R$ {c.price || 0}</span>
+                  <span className="font-mono text-sm text-orange-400">R$ {c.price || 0}</span>
                 </td>
                 <td className="px-5 py-4 hidden lg:table-cell">
                   {c.published ? (

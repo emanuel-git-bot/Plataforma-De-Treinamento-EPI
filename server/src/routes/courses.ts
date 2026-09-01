@@ -1,4 +1,5 @@
 import { Hono } from 'hono';
+import { verify } from 'hono/jwt';
 import { getPrisma } from '../plugins/prisma.js';
 import { authenticate, UserPayload } from '../middlewares/auth.js';
 import { Bindings } from '../server.js';
@@ -30,18 +31,42 @@ courseRoutes.get('/courses', async (c) => {
   return c.json(courses);
 });
 
+// Public course-detail/preview endpoint: also used by the admin course editor to
+// load a course for editing, which is the only caller that legitimately needs the
+// real videoUrl/questions (with answers). Everyone else (guests browsing the
+// catalog, logged-in students who have not enrolled/paid) must not receive that
+// data here — it would let anyone watch every lesson and read every quiz answer
+// without ever enrolling. Ownership-gated access to the real content happens via
+// /enrollments/:id/progress instead.
+async function isAdminRequest(c: any): Promise<boolean> {
+  const authHeader = c.req.header('Authorization');
+  if (!authHeader || !authHeader.startsWith('Bearer ')) return false;
+  try {
+    const payload = await verify(authHeader.split(' ')[1], c.env.JWT_SECRET, 'HS256') as UserPayload;
+    return payload.role === 'admin';
+  } catch {
+    return false;
+  }
+}
+
+const SAFE_MODULE_FIELDS = {
+  id: true, courseId: true, sectionId: true, title: true, type: true,
+  duration: true, order: true, createdAt: true, updatedAt: true,
+} as const;
+
 courseRoutes.get('/courses/:id', async (c) => {
   const prisma = getPrisma(c.env);
-  const id = c.req.param('id');
-  
+  const id = Number(c.req.param('id'));
+  const admin = await isAdminRequest(c);
+
+  if (!Number.isInteger(id)) return c.json({ error: 'Course not found' }, 404);
+
   const course = await prisma.course.findUnique({
-    where: { id: Number(id) },
+    where: { id },
     include: {
-      modules: {
-        orderBy: { order: 'asc' }
-      },
+      modules: { orderBy: { order: 'asc' }, ...(admin ? {} : { select: SAFE_MODULE_FIELDS }) },
       courseSections: {
-        include: { modules: { orderBy: { order: 'asc' } } },
+        include: { modules: { orderBy: { order: 'asc' }, ...(admin ? {} : { select: SAFE_MODULE_FIELDS }) } },
         orderBy: { order: 'asc' }
       }
     }

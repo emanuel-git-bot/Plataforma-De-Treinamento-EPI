@@ -29,7 +29,7 @@ export function AdminDashboard() {
   }, []);
 
   const kpis = [
-    { label: "Receita Total", value: `R$ ${data?.totalRevenue || 0}`, icon: <Banknote size={16} />, color: "text-amber-400" },
+    { label: "Receita Total", value: `R$ ${data?.totalRevenue || 0}`, icon: <Banknote size={16} />, color: "text-orange-400" },
     { label: "Total alunos", value: `${data?.totalStudents || 0}`, icon: <UserPlus size={16} />, color: "text-blue-400" },
     { label: "Cursos Ativos", value: `${data?.activeCourses || 0}`, icon: <BadgeCheck size={16} />, color: "text-emerald-400" },
     { label: "Taxa de conclusão", value: `${data?.completionRate || 0}%`, icon: <Percent size={16} />, color: "text-purple-400" },
@@ -46,7 +46,10 @@ export function AdminDashboard() {
     <div className="space-y-6">
       <div>
         <h2 className="font-['Barlow_Condensed'] text-3xl font-bold text-foreground mb-1">Dashboard</h2>
-        <p className="text-muted-foreground text-sm">Visão geral da plataforma — Junho 2024</p>
+        <p className="text-muted-foreground text-sm">
+          Visão geral da plataforma —{" "}
+          {new Date().toLocaleDateString("pt-BR", { month: "long", year: "numeric" })}
+        </p>
       </div>
 
       {/* KPIs */}
@@ -71,8 +74,8 @@ export function AdminDashboard() {
             <AreaChart data={data?.monthly || []}>
               <defs>
                 <linearGradient id="gMatr" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#F59E0B" stopOpacity={0.15} />
-                  <stop offset="95%" stopColor="#F59E0B" stopOpacity={0} />
+                  <stop offset="5%" stopColor="#F97316" stopOpacity={0.15} />
+                  <stop offset="95%" stopColor="#F97316" stopOpacity={0} />
                 </linearGradient>
                 <linearGradient id="gConc" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="5%" stopColor="#10B981" stopOpacity={0.15} />
@@ -82,8 +85,8 @@ export function AdminDashboard() {
               <CartesianGrid stroke="rgba(255,255,255,0.04)" vertical={false} />
               <XAxis dataKey="month" tick={{ fill: "#64748B", fontSize: 11 }} axisLine={false} tickLine={false} />
               <YAxis tick={{ fill: "#64748B", fontSize: 11 }} axisLine={false} tickLine={false} />
-              <Tooltip contentStyle={{ background: "#111827", border: "1px solid rgba(255,255,255,0.07)", borderRadius: 8, fontSize: 12 }} labelStyle={{ color: "#E2E8F0" }} />
-              <Area type="monotone" dataKey="matriculas" stroke="#F59E0B" fill="url(#gMatr)" strokeWidth={2} dot={false} name="Matrículas" />
+              <Tooltip contentStyle={{ background: "#1C1712", border: "1px solid rgba(255,255,255,0.07)", borderRadius: 8, fontSize: 12 }} labelStyle={{ color: "#F2EDE7" }} />
+              <Area type="monotone" dataKey="matriculas" stroke="#F97316" fill="url(#gMatr)" strokeWidth={2} dot={false} name="Matrículas" />
               <Area type="monotone" dataKey="concluidos" stroke="#10B981" fill="url(#gConc)" strokeWidth={2} dot={false} name="Concluídos" />
             </AreaChart>
           </ResponsiveContainer>
@@ -115,8 +118,8 @@ export function AdminDashboard() {
             <CartesianGrid stroke="rgba(255,255,255,0.04)" vertical={false} />
             <XAxis dataKey="name" tick={{ fill: "#64748B", fontSize: 11 }} axisLine={false} tickLine={false} />
             <YAxis tick={{ fill: "#64748B", fontSize: 11 }} axisLine={false} tickLine={false} />
-            <Tooltip contentStyle={{ background: "#111827", border: "1px solid rgba(255,255,255,0.07)", borderRadius: 8, fontSize: 12 }} labelStyle={{ color: "#E2E8F0" }} />
-            <Bar dataKey="alunos" fill="#F59E0B" radius={[3, 3, 0, 0]} name="Alunos" />
+            <Tooltip contentStyle={{ background: "#1C1712", border: "1px solid rgba(255,255,255,0.07)", borderRadius: 8, fontSize: 12 }} labelStyle={{ color: "#F2EDE7" }} />
+            <Bar dataKey="alunos" fill="#F97316" radius={[3, 3, 0, 0]} name="Alunos" />
             <Bar dataKey="taxa" fill="#10B981" radius={[3, 3, 0, 0]} name="Taxa %" />
           </BarChart>
         </ResponsiveContainer>

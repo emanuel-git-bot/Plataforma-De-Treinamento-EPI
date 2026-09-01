@@ -5,7 +5,7 @@ import { Bindings } from '../server.js';
 
 export const analyticsRoutes = new Hono<{ Bindings: Bindings, Variables: { user: UserPayload } }>();
 
-analyticsRoutes.use('*', authenticate);
+analyticsRoutes.use('/admin/*', authenticate);
 
 analyticsRoutes.get('/admin/analytics', async (c) => {
   const prisma = getPrisma(c.env);
@@ -15,8 +15,8 @@ analyticsRoutes.get('/admin/analytics', async (c) => {
   const totalStudents = await prisma.user.count({ where: { role: 'student' } });
   const activeCourses = await prisma.course.count({ where: { published: true } });
   
-  const enrollments = await prisma.enrollment.findMany({ 
-    include: { course: true, user: true },
+  const enrollments = await prisma.enrollment.findMany({
+    include: { course: true, user: { select: { id: true, name: true, email: true } } },
     orderBy: { createdAt: 'desc' }
   });
   const totalRevenue = enrollments.reduce((acc, curr) => acc + (curr.course?.price || 0), 0);
@@ -37,7 +37,10 @@ analyticsRoutes.get('/admin/analytics', async (c) => {
 analyticsRoutes.get('/admin/users', requirePermission('view_clients'), async (c) => {
   const prisma = getPrisma(c.env);
   const users = await prisma.user.findMany({
-    include: {
+    select: {
+      id: true, name: true, email: true, role: true, permissions: true,
+      cpf: true, phone: true, avatarUrl: true, areaId: true,
+      createdAt: true, updatedAt: true,
       enrollments: true,
       certificates: true,
       companyStudent: { include: { company: true } }

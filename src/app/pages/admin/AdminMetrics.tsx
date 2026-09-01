@@ -25,8 +25,8 @@ export function AdminMetrics() {
   const coursesPerf = data?.coursesPerf || [];
 
   const pieData = [
-    { name: "B2C", value: 62, color: "#F59E0B" },
-    { name: "B2B", value: 38, color: "#3B82F6" },
+    { name: "B2C", value: data?.channelSplit?.b2c || 0, color: "#F97316" },
+    { name: "B2B", value: data?.channelSplit?.b2b || 0, color: "#3B82F6" },
   ];
 
   return (
@@ -44,15 +44,15 @@ export function AdminMetrics() {
             <AreaChart data={monthlyData}>
               <defs>
                 <linearGradient id="gRec" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#F59E0B" stopOpacity={0.2} />
-                  <stop offset="95%" stopColor="#F59E0B" stopOpacity={0} />
+                  <stop offset="5%" stopColor="#F97316" stopOpacity={0.2} />
+                  <stop offset="95%" stopColor="#F97316" stopOpacity={0} />
                 </linearGradient>
               </defs>
               <CartesianGrid stroke="rgba(255,255,255,0.04)" vertical={false} />
               <XAxis dataKey="month" tick={{ fill: "#64748B", fontSize: 11 }} axisLine={false} tickLine={false} />
               <YAxis tick={{ fill: "#64748B", fontSize: 11 }} axisLine={false} tickLine={false} />
-              <Tooltip contentStyle={{ background: "#111827", border: "1px solid rgba(255,255,255,0.07)", borderRadius: 8, fontSize: 12 }} labelStyle={{ color: "#E2E8F0" }} />
-              <Area type="monotone" dataKey="receita" stroke="#F59E0B" fill="url(#gRec)" strokeWidth={2} dot={false} name="Receita" />
+              <Tooltip contentStyle={{ background: "#1C1712", border: "1px solid rgba(255,255,255,0.07)", borderRadius: 8, fontSize: 12 }} labelStyle={{ color: "#F2EDE7" }} />
+              <Area type="monotone" dataKey="receita" stroke="#F97316" fill="url(#gRec)" strokeWidth={2} dot={false} name="Receita" />
             </AreaChart>
           </ResponsiveContainer>
         </div>
@@ -65,7 +65,7 @@ export function AdminMetrics() {
               <CartesianGrid stroke="rgba(255,255,255,0.04)" vertical={false} />
               <XAxis dataKey="month" tick={{ fill: "#64748B", fontSize: 11 }} axisLine={false} tickLine={false} />
               <YAxis tick={{ fill: "#64748B", fontSize: 11 }} axisLine={false} tickLine={false} />
-              <Tooltip contentStyle={{ background: "#111827", border: "1px solid rgba(255,255,255,0.07)", borderRadius: 8, fontSize: 12 }} labelStyle={{ color: "#E2E8F0" }} />
+              <Tooltip contentStyle={{ background: "#1C1712", border: "1px solid rgba(255,255,255,0.07)", borderRadius: 8, fontSize: 12 }} labelStyle={{ color: "#F2EDE7" }} />
               <Bar dataKey="matriculas" fill="#3B82F6" radius={[3, 3, 0, 0]} name="Matrículas" />
             </BarChart>
           </ResponsiveContainer>

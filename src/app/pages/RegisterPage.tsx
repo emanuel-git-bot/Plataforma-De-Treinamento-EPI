@@ -1,9 +1,10 @@
 // ─── Register Page ────────────────────────────────────────────────────────────
 
 import { useState, useEffect } from "react";
-import { Shield, ArrowLeft, Loader2, ArrowRight } from "lucide-react";
+import { ArrowLeft, Loader2, ArrowRight } from "lucide-react";
 import { apiFetch } from "../lib/api";
 import type { View, AppUser } from "../types";
+import { BrandMark, BrandWordmark } from "../components/ui/BrandMark";
 
 export function RegisterPage({
   onNavigate,
@@ -19,6 +20,7 @@ export function RegisterPage({
   const [voucher, setVoucher] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [agreed, setAgreed] = useState(false);
   const [dbAreas, setDbAreas] = useState<{id: number, name: string}[]>([]);
 
   useEffect(() => {
@@ -27,7 +29,7 @@ export function RegisterPage({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name || !email || !pass || !area) return;
+    if (!name || !email || !pass || !area || !agreed) return;
     
     setLoading(true);
     setError("");
@@ -65,12 +67,8 @@ export function RegisterPage({
         </button>
 
         <div className="flex items-center gap-2 mb-8">
-          <div className="w-7 h-7 bg-amber-400 rounded flex items-center justify-center">
-            <Shield size={14} className="text-[#090D18]" />
-          </div>
-          <span className="font-['Barlow_Condensed'] text-xl font-bold text-foreground">
-            SafeTrain
-          </span>
+          <BrandMark size="md" />
+          <BrandWordmark className="text-xl text-foreground" />
         </div>
 
         <h1 className="font-['Barlow_Condensed'] text-4xl font-bold text-foreground mb-1">
@@ -94,7 +92,7 @@ export function RegisterPage({
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Seu nome"
-              className="w-full bg-muted border border-border rounded-md px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-amber-500/50"
+              className="w-full bg-muted border border-border rounded-md px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-orange-500/50"
             />
           </div>
           <div>
@@ -105,18 +103,19 @@ export function RegisterPage({
               onChange={(e) => setEmail(e.target.value)}
               type="email"
               placeholder="seu@email.com"
-              className="w-full bg-muted border border-border rounded-md px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-amber-500/50"
+              className="w-full bg-muted border border-border rounded-md px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-orange-500/50"
             />
           </div>
           <div>
             <label className="text-xs font-mono text-muted-foreground block mb-1.5">SENHA</label>
             <input
               required
+              minLength={8}
               value={pass}
               onChange={(e) => setPass(e.target.value)}
               type="password"
               placeholder="Mín. 8 caracteres"
-              className="w-full bg-muted border border-border rounded-md px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-amber-500/50"
+              className="w-full bg-muted border border-border rounded-md px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-orange-500/50"
             />
           </div>
           <div>
@@ -125,7 +124,7 @@ export function RegisterPage({
               required
               value={area}
               onChange={(e) => setArea(e.target.value)}
-              className="w-full bg-muted border border-border rounded-md px-4 py-2.5 text-sm text-foreground focus:outline-none focus:border-amber-500/50"
+              className="w-full bg-muted border border-border rounded-md px-4 py-2.5 text-sm text-foreground focus:outline-none focus:border-orange-500/50"
             >
               <option value="" disabled>Selecione sua área...</option>
               {dbAreas.map((a) => (
@@ -143,14 +142,47 @@ export function RegisterPage({
               value={voucher}
               onChange={(e) => setVoucher(e.target.value.toUpperCase())}
               placeholder="VTC-2024-XXXXX"
-              className="w-full bg-muted border border-border rounded-md px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-amber-500/50 font-mono"
+              className="w-full bg-muted border border-border rounded-md px-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-orange-500/50 font-mono"
             />
           </div>
 
+          <label className="flex items-start gap-2.5 pt-1 text-xs text-muted-foreground leading-relaxed cursor-pointer">
+            <input
+              type="checkbox"
+              required
+              checked={agreed}
+              onChange={(e) => setAgreed(e.target.checked)}
+              className="mt-0.5 shrink-0 accent-orange-500"
+            />
+            <span>
+              Li e concordo com os{" "}
+              <a
+                href="/legal/termos-de-uso.html"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                className="text-orange-400 hover:text-orange-300 underline underline-offset-2"
+              >
+                Termos de Uso
+              </a>{" "}
+              e com o{" "}
+              <a
+                href="/legal/termo-consentimento-privacidade.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={(e) => e.stopPropagation()}
+                className="text-orange-400 hover:text-orange-300 underline underline-offset-2"
+              >
+                Termo de Consentimento e Privacidade
+              </a>
+              , incluindo o tratamento dos meus dados para emissão de certificados.
+            </span>
+          </label>
+
           <button
             type="submit"
-            disabled={loading}
-            className="w-full py-3 mt-4 bg-amber-500 hover:bg-amber-400 disabled:opacity-60 text-[#090D18] font-semibold rounded-md transition-colors flex items-center justify-center gap-2"
+            disabled={loading || !agreed}
+            className="w-full py-3 mt-1 bg-orange-500 hover:bg-orange-400 disabled:opacity-60 text-[#120E0A] font-semibold rounded-md transition-colors flex items-center justify-center gap-2"
           >
             {loading ? <Loader2 className="animate-spin" size={16} /> : "Criar minha conta"}
             {!loading && <ArrowRight size={16} />}
@@ -161,7 +193,7 @@ export function RegisterPage({
           Já tem conta?{" "}
           <button
             onClick={() => onNavigate("login")}
-            className="text-amber-400 hover:text-amber-300 transition-colors font-medium"
+            className="text-orange-400 hover:text-orange-300 transition-colors font-medium"
           >
             Entrar
           </button>

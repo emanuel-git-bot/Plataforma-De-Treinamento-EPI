@@ -292,7 +292,7 @@ export function AdminCourseEditor({ courseId, onBack }: { courseId: number; onBa
           <input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="font-['Barlow_Condensed'] text-3xl font-bold text-foreground bg-transparent border-none outline-none focus:ring-1 focus:ring-amber-500 rounded px-2 w-full"
+            className="font-['Barlow_Condensed'] text-3xl font-bold text-foreground bg-transparent border-none outline-none focus:ring-1 focus:ring-orange-500 rounded px-2 w-full"
             placeholder="Título do Curso"
           />
         </div>
@@ -307,7 +307,7 @@ export function AdminCourseEditor({ courseId, onBack }: { courseId: number; onBa
         </button>
         <button
           onClick={saveCourse}
-          className="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-[#090D18] text-sm font-semibold rounded-md transition-colors"
+          className="px-4 py-2 bg-orange-500 hover:bg-orange-400 text-[#120E0A] text-sm font-semibold rounded-md transition-colors"
         >
           Salvar curso
         </button>
@@ -348,7 +348,7 @@ export function AdminCourseEditor({ courseId, onBack }: { courseId: number; onBa
                     value={sec.title}
                     onChange={(e) => updateSectionTitle(sec.id, e.target.value)}
                     onBlur={() => saveSectionTitle(sec.id, sec.title)}
-                    className="bg-transparent text-xs font-semibold text-amber-400 focus:outline-none border-b border-transparent focus:border-amber-400 w-full flex-1"
+                    className="bg-transparent text-xs font-semibold text-orange-400 focus:outline-none border-b border-transparent focus:border-orange-400 w-full flex-1"
                   />
                   <button onClick={() => handleDeleteSection(sec.id)} className="text-muted-foreground hover:text-red-400 shrink-0">
                     <Trash2 size={12} />
@@ -361,7 +361,7 @@ export function AdminCourseEditor({ courseId, onBack }: { courseId: number; onBa
                     className={cn(
                       "flex items-center gap-2.5 p-3 ml-4 rounded-lg border cursor-pointer transition-all group",
                       selected === mod.id
-                        ? "bg-amber-500/10 border-amber-500/30"
+                        ? "bg-orange-500/10 border-orange-500/30"
                         : "bg-card border-border hover:border-white/15"
                     )}
                   >
@@ -401,7 +401,7 @@ export function AdminCourseEditor({ courseId, onBack }: { courseId: number; onBa
                     className={cn(
                       "flex items-center gap-2.5 p-3 rounded-lg border cursor-pointer transition-all group",
                       selected === mod.id
-                        ? "bg-amber-500/10 border-amber-500/30"
+                        ? "bg-orange-500/10 border-orange-500/30"
                         : "bg-card border-border hover:border-white/15"
                     )}
                   >
@@ -438,7 +438,7 @@ export function AdminCourseEditor({ courseId, onBack }: { courseId: number; onBa
           {selectedMod && (
             <div className="bg-card border border-border rounded-lg p-5">
               <h3 className="text-sm font-medium text-foreground mb-4 flex items-center gap-2">
-                <Edit3 size={13} className="text-amber-400" /> Editando módulo
+                <Edit3 size={13} className="text-orange-400" /> Editando módulo
               </h3>
               <div className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
@@ -447,7 +447,7 @@ export function AdminCourseEditor({ courseId, onBack }: { courseId: number; onBa
                     <input
                       value={selectedMod.title}
                       onChange={(e) => updateSelectedMod({ title: e.target.value })}
-                      className="w-full bg-muted border border-border rounded-md px-4 py-2.5 text-sm text-foreground focus:outline-none focus:border-amber-500/50"
+                      className="w-full bg-muted border border-border rounded-md px-4 py-2.5 text-sm text-foreground focus:outline-none focus:border-orange-500/50"
                     />
                   </div>
                   <div>
@@ -455,7 +455,7 @@ export function AdminCourseEditor({ courseId, onBack }: { courseId: number; onBa
                     <select
                       value={selectedMod.sectionId || ""}
                       onChange={(e) => updateSelectedMod({ sectionId: e.target.value ? Number(e.target.value) : null })}
-                      className="w-full bg-muted border border-border rounded-md px-4 py-2.5 text-sm text-foreground focus:outline-none focus:border-amber-500/50"
+                      className="w-full bg-muted border border-border rounded-md px-4 py-2.5 text-sm text-foreground focus:outline-none focus:border-orange-500/50"
                     >
                       <option value="">(Nenhuma)</option>
                       {sections.map(s => (
@@ -473,7 +473,7 @@ export function AdminCourseEditor({ courseId, onBack }: { courseId: number; onBa
                         value={selectedMod.videoUrl || ""}
                         onChange={(e) => updateSelectedMod({ videoUrl: e.target.value })}
                         placeholder="Ex: https://youtube.com/watch?v=..."
-                        className="w-full bg-muted border border-border rounded-md px-4 py-2 text-sm text-foreground focus:outline-none focus:border-amber-500/50"
+                        className="w-full bg-muted border border-border rounded-md px-4 py-2 text-sm text-foreground focus:outline-none focus:border-orange-500/50"
                       />
                     </div>
                     <div>
@@ -482,7 +482,7 @@ export function AdminCourseEditor({ courseId, onBack }: { courseId: number; onBa
                         type="number"
                         value={selectedMod.minScreenTime || 0}
                         onChange={(e) => updateSelectedMod({ minScreenTime: Number(e.target.value) })}
-                        className="w-24 bg-muted border border-border rounded-md px-3 py-2 text-sm text-foreground focus:outline-none focus:border-amber-500/50"
+                        className="w-24 bg-muted border border-border rounded-md px-3 py-2 text-sm text-foreground focus:outline-none focus:border-orange-500/50"
                       />
                     </div>
                   </>
@@ -499,7 +499,7 @@ export function AdminCourseEditor({ courseId, onBack }: { courseId: number; onBa
                         step={5}
                         value={selectedMod.passingScore || 70}
                         onChange={(e) => updateSelectedMod({ passingScore: Number(e.target.value) })}
-                        className="w-full accent-amber-400"
+                        className="w-full accent-orange-400"
                       />
                     </div>
                     <div>
@@ -510,7 +510,7 @@ export function AdminCourseEditor({ courseId, onBack }: { courseId: number; onBa
                 )}
 
                 <div className="flex items-center justify-end pt-2 border-t border-border">
-                  <button onClick={handleSaveModule} className="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-[#090D18] text-xs font-semibold rounded-md transition-colors">
+                  <button onClick={handleSaveModule} className="px-4 py-2 bg-orange-500 hover:bg-orange-400 text-[#120E0A] text-xs font-semibold rounded-md transition-colors">
                     Salvar módulo
                   </button>
                 </div>
@@ -521,7 +521,7 @@ export function AdminCourseEditor({ courseId, onBack }: { courseId: number; onBa
           {/* Settings */}
           <div className="bg-card border border-border rounded-lg p-5">
             <h3 className="text-sm font-medium text-foreground mb-4 flex items-center gap-2">
-              <Settings size={13} className="text-amber-400" /> Configurações
+              <Settings size={13} className="text-orange-400" /> Configurações
             </h3>
             <div className="grid grid-cols-2 gap-4">
               <div>
@@ -530,7 +530,7 @@ export function AdminCourseEditor({ courseId, onBack }: { courseId: number; onBa
                   type="number"
                   value={price}
                   onChange={(e) => setPrice(Number(e.target.value))}
-                  className="w-full bg-muted border border-border rounded-md px-3 py-2.5 text-sm text-foreground focus:outline-none focus:border-amber-500/50"
+                  className="w-full bg-muted border border-border rounded-md px-3 py-2.5 text-sm text-foreground focus:outline-none focus:border-orange-500/50"
                 />
               </div>
               <div>
@@ -539,7 +539,7 @@ export function AdminCourseEditor({ courseId, onBack }: { courseId: number; onBa
                   value={duration}
                   onChange={(e) => setDuration(e.target.value)}
                   placeholder="Ex: 8h"
-                  className="w-full bg-muted border border-border rounded-md px-3 py-2.5 text-sm text-foreground focus:outline-none focus:border-amber-500/50"
+                  className="w-full bg-muted border border-border rounded-md px-3 py-2.5 text-sm text-foreground focus:outline-none focus:border-orange-500/50"
                 />
               </div>
               <div>
@@ -549,7 +549,7 @@ export function AdminCourseEditor({ courseId, onBack }: { courseId: number; onBa
                   value={validityMonths}
                   onChange={(e) => setValidityMonths(e.target.value)}
                   placeholder="Ex: 24 (Deixe vazio p/ não expirar)"
-                  className="w-full bg-muted border border-border rounded-md px-3 py-2.5 text-sm text-foreground focus:outline-none focus:border-amber-500/50"
+                  className="w-full bg-muted border border-border rounded-md px-3 py-2.5 text-sm text-foreground focus:outline-none focus:border-orange-500/50"
                 />
               </div>
               <div>
@@ -589,7 +589,7 @@ export function AdminCourseEditor({ courseId, onBack }: { courseId: number; onBa
                       value={image}
                       onChange={(e) => setImage(e.target.value)}
                       placeholder="URL ou ID da Imagem"
-                      className="w-full bg-muted border border-border rounded-md px-3 py-2 text-sm text-foreground focus:outline-none focus:border-amber-500/50"
+                      className="w-full bg-muted border border-border rounded-md px-3 py-2 text-sm text-foreground focus:outline-none focus:border-orange-500/50"
                     />
                     <div className="flex items-center gap-2">
                       <input

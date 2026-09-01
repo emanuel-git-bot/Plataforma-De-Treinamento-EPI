@@ -1,8 +1,9 @@
 // ─── Certificate Page ─────────────────────────────────────────────────────────
 
 import { useState, useEffect } from "react";
-import { Shield, Award, Eye, Download } from "lucide-react";
+import { Award, Eye, Download } from "lucide-react";
 import { QRCodeSVG } from "../components/ui/QRCodeSVG";
+import { BrandMark, BrandWordmark } from "../components/ui/BrandMark";
 import { apiFetch } from "../lib/api";
 import type { View } from "../types";
 
@@ -42,7 +43,7 @@ export function CertificatePage({ onNavigate, enrollmentId }: { onNavigate: (v: 
     }
     try {
       const token = localStorage.getItem('jwt_token');
-      const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3333';
+      const API_URL = import.meta.env.VITE_API_URL || 'https://riscozero-api.safetrain2026.workers.dev';
       const res = await fetch(`${API_URL}/enrollments/${enrollment.id}/certificate`, {
         headers: {
           'Authorization': `Bearer ${token}`
@@ -108,7 +109,7 @@ export function CertificatePage({ onNavigate, enrollmentId }: { onNavigate: (v: 
           >
             <Eye size={14} /> Verificar
           </button>
-          <button onClick={downloadPdf} className="flex items-center gap-2 px-4 py-2 bg-amber-500 hover:bg-amber-400 text-[#090D18] text-sm font-semibold rounded-md transition-colors">
+          <button onClick={downloadPdf} className="flex items-center gap-2 px-4 py-2 bg-orange-500 hover:bg-orange-400 text-[#120E0A] text-sm font-semibold rounded-md transition-colors">
             <Download size={14} /> Baixar PDF
           </button>
         </div>
@@ -164,21 +165,17 @@ export function CertificatePage({ onNavigate, enrollmentId }: { onNavigate: (v: 
       ) : (
         <div className="bg-white rounded-xl overflow-hidden shadow-2xl shadow-black/50">
           {/* Header */}
-          <div className="bg-[#090D18] px-10 py-6 flex items-center justify-between">
+          <div className="bg-[#120E0A] px-10 py-6 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-amber-400 rounded flex items-center justify-center">
-                <Shield size={20} className="text-[#090D18]" />
-              </div>
+              <BrandMark size="md" />
               <div>
-                <p className="text-white font-['Barlow_Condensed'] text-lg font-bold leading-none">
-                  SafeTrain
-                </p>
-                <p className="text-slate-400 text-xs font-mono">Plataforma de Treinamentos EPI</p>
+                <BrandWordmark className="text-white text-lg leading-none" />
+                <p className="text-slate-400 text-xs font-mono mt-0.5">Plataforma de Treinamentos EPI</p>
               </div>
             </div>
             <div className="text-right">
               <p className="text-slate-400 text-xs font-mono">Certificado Nº</p>
-              <p className="text-amber-400 text-sm font-mono font-medium">{certId}</p>
+              <p className="text-orange-400 text-sm font-mono font-medium">{certId}</p>
             </div>
           </div>
 
@@ -192,7 +189,7 @@ export function CertificatePage({ onNavigate, enrollmentId }: { onNavigate: (v: 
                 {cert.user?.name || "Usuário Logado"}
               </h2>
               <p className="text-slate-500 text-base">concluiu com aprovação o curso de</p>
-              <h3 className="font-['Barlow_Condensed'] text-3xl font-bold text-[#090D18] mt-2 mb-1">
+              <h3 className="font-['Barlow_Condensed'] text-3xl font-bold text-[#120E0A] mt-2 mb-1">
                 {cert.course?.title || "NR-35: Trabalho em Altura"}
               </h3>
               <p className="text-slate-400 text-sm">
@@ -222,8 +219,8 @@ export function CertificatePage({ onNavigate, enrollmentId }: { onNavigate: (v: 
               </div>
 
               <div className="text-right w-40">
-                <div className="w-16 h-16 ml-auto mb-2 rounded-full bg-amber-400/10 border-2 border-amber-400/30 flex items-center justify-center">
-                  <Award size={28} className="text-amber-500" />
+                <div className="w-16 h-16 ml-auto mb-2 rounded-full bg-orange-400/10 border-2 border-orange-400/30 flex items-center justify-center">
+                  <Award size={28} className="text-orange-500" />
                 </div>
                 <p className="text-xs text-slate-500 font-mono">Reconhecido pelo MTE</p>
               </div>
@@ -234,7 +231,7 @@ export function CertificatePage({ onNavigate, enrollmentId }: { onNavigate: (v: 
 
       <p className="text-center text-xs text-muted-foreground font-mono mt-6">
         Autenticidade:{" "}
-        <span className="text-amber-400">safetrain.com.br/validar/{certId}</span>
+        <span className="text-orange-400">safetrain.com.br/validar/{certId}</span>
       </p>
     </div>
   );

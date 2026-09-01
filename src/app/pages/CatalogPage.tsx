@@ -5,7 +5,6 @@ import { Search, Clock, Layers, Star, Users, Award } from "lucide-react";
 import { cn, getImageUrl } from "../lib/utils";
 import { apiFetch } from "../lib/api";
 import { BadgeLabel } from "../components/ui/BadgeLabel";
-import { AREAS } from "../data/mockData";
 import { CourseShowcaseModal } from "../components/modals/CourseShowcaseModal";
 import type { View } from "../types";
 
@@ -35,7 +34,7 @@ export function CourseCard({
   onViewDetails: (c: Course) => void;
 }) {
   return (
-    <div className="group bg-card border border-border rounded-xl overflow-hidden hover:border-white/10 transition-all hover:shadow-2xl hover:shadow-amber-500/5 flex flex-col h-full">
+    <div className="group bg-card border border-border rounded-xl overflow-hidden hover:border-white/10 transition-all hover:shadow-2xl hover:shadow-orange-500/5 flex flex-col h-full">
       <div className="relative h-48 overflow-hidden bg-black">
         <img
           src={getImageUrl(course.image)}
@@ -61,7 +60,7 @@ export function CourseCard({
           <span className="flex items-center gap-1.5"><Layers size={13} /> {course._count?.modules || course.modules || 0} mód</span>
         </div>
 
-        <h3 className="font-['Barlow_Condensed'] text-2xl font-bold text-foreground leading-tight mb-2 group-hover:text-amber-400 transition-colors">
+        <h3 className="font-['Barlow_Condensed'] text-2xl font-bold text-foreground leading-tight mb-2 group-hover:text-orange-400 transition-colors">
           {course.title}
         </h3>
         <p className="text-sm text-muted-foreground line-clamp-2 mb-4 flex-1">
@@ -71,12 +70,12 @@ export function CourseCard({
         <div className="flex items-center justify-between pt-4 border-t border-border mt-auto">
           <div className="flex flex-col">
             <div className="flex items-center gap-1 text-xs font-mono text-muted-foreground mb-0.5">
-              <Star size={11} className="text-amber-400 fill-amber-400" />
+              <Star size={11} className="text-orange-400 fill-orange-400" />
               <span className="text-foreground">{course.rating || '5.0'}</span>
               <span className="mx-1">·</span>
               <Users size={11} /> {course._count?.enrollments || course.students || 0}
             </div>
-            <span className="font-['Barlow_Condensed'] text-xl font-bold text-amber-400">
+            <span className="font-['Barlow_Condensed'] text-xl font-bold text-orange-400">
               R$ {course.price}
             </span>
           </div>
@@ -89,7 +88,7 @@ export function CourseCard({
             </button>
             <button
               onClick={() => onEnroll(course)}
-              className="px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-[#090D18] text-xs font-semibold rounded-md transition-colors"
+              className="px-3 py-1.5 bg-orange-500 hover:bg-orange-400 text-[#120E0A] text-xs font-semibold rounded-md transition-colors"
             >
               Matricular
             </button>
@@ -104,9 +103,14 @@ export function CatalogPage({ onEnroll }: { onEnroll: (c: Course) => void }) {
   const [search, setSearch] = useState("");
   const [selectedArea, setSelectedArea] = useState<string | null>(null);
   const [courses, setCourses] = useState<Course[]>([]);
+  const [areas, setAreas] = useState<{ id: number; name: string }[]>([]);
   const [loading, setLoading] = useState(true);
   const [sort, setSort] = useState("popular");
   const [showcaseCourse, setShowcaseCourse] = useState<Course | null>(null);
+
+  useEffect(() => {
+    apiFetch("/areas").then(setAreas).catch(() => {});
+  }, []);
 
   useEffect(() => {
     async function loadCourses() {
@@ -150,7 +154,7 @@ export function CatalogPage({ onEnroll }: { onEnroll: (c: Course) => void }) {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar por nome ou norma..."
-            className="w-full bg-card border border-border rounded-md pl-10 pr-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-amber-500/50"
+            className="w-full bg-card border border-border rounded-md pl-10 pr-4 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:border-orange-500/50"
           />
         </div>
         <select
@@ -159,9 +163,9 @@ export function CatalogPage({ onEnroll }: { onEnroll: (c: Course) => void }) {
           className="bg-card border border-border rounded-md px-4 py-2.5 text-sm text-foreground focus:outline-none"
         >
           <option value="all">Todas as áreas</option>
-          {AREAS.map((a) => (
+          {areas.map((a) => (
             <option key={a.id} value={a.id}>
-              {a.label}
+              {a.name}
             </option>
           ))}
         </select>

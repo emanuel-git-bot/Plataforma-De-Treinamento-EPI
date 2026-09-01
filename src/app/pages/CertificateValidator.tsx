@@ -14,7 +14,7 @@ export function CertificateValidator() {
     if (!input.trim()) return;
     setStatus("loading");
     try {
-      const res = await fetch(`http://localhost:3333/validar/${input}`);
+      const res = await fetch(`https://riscozero-api.safetrain2026.workers.dev/validar/${input}`);
       if (!res.ok && res.status !== 404) throw new Error();
       const data = await res.json();
 
@@ -53,13 +53,13 @@ export function CertificateValidator() {
               value={input}
               onChange={(e) => { setInput(e.target.value.toUpperCase()); setStatus("idle"); }}
               placeholder="CERT-..."
-              className="flex-1 bg-muted border border-border rounded-md px-4 py-2.5 text-sm text-foreground font-mono placeholder:text-muted-foreground focus:outline-none focus:border-amber-500/50"
+              className="flex-1 bg-muted border border-border rounded-md px-4 py-2.5 text-sm text-foreground font-mono placeholder:text-muted-foreground focus:outline-none focus:border-orange-500/50"
               onKeyDown={(e) => e.key === "Enter" && validate()}
             />
             <button
               onClick={validate}
               disabled={status === "loading" || !input.trim()}
-              className="px-5 py-2.5 bg-amber-500 hover:bg-amber-400 disabled:opacity-60 text-[#090D18] text-sm font-semibold rounded-md transition-colors"
+              className="px-5 py-2.5 bg-orange-500 hover:bg-orange-400 disabled:opacity-60 text-[#120E0A] text-sm font-semibold rounded-md transition-colors"
             >
               {status === "loading" ? (
                 <RefreshCw size={14} className="animate-spin" />
@@ -123,7 +123,7 @@ export function CertificateValidator() {
 
         <p className="text-center text-xs text-muted-foreground mt-6">
           Verificação pública e gratuita ·{" "}
-          <span className="text-amber-400">SafeTrain</span>
+          <span className="text-orange-400">riscØ</span>
         </p>
       </div>
     </div>

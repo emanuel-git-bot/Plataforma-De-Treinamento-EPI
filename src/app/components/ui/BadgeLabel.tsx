@@ -7,7 +7,7 @@ type BadgeVariant = "default" | "amber" | "green" | "red" | "blue" | "gray" | "p
 
 const VARIANT_STYLES: Record<BadgeVariant, string> = {
   default: "bg-muted text-muted-foreground",
-  amber: "bg-amber-500/15 text-amber-400 border border-amber-500/20",
+  amber: "bg-orange-500/15 text-orange-400 border border-orange-500/20",
   green: "bg-emerald-500/15 text-emerald-400 border border-emerald-500/20",
   red: "bg-red-500/15 text-red-400 border border-red-500/20",
   blue: "bg-blue-500/15 text-blue-400 border border-blue-500/20",

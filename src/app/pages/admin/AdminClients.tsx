@@ -67,11 +67,11 @@ function PermissionsModal({
 
   return (
     <div className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4">
-      <div className="bg-[#0D1420] border border-border rounded-xl w-full max-w-md shadow-2xl">
+      <div className="bg-[#16110C] border border-border rounded-xl w-full max-w-md shadow-2xl">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-border">
           <div className="flex items-center gap-2">
-            <Shield size={18} className="text-amber-400" />
+            <Shield size={18} className="text-orange-400" />
             <h3 className="font-bold text-foreground">Permissões de Acesso</h3>
           </div>
           <button onClick={onClose} className="text-muted-foreground hover:text-foreground transition-colors">
@@ -82,8 +82,8 @@ function PermissionsModal({
         <div className="p-6 space-y-5">
           {/* User info */}
           <div className="flex items-center gap-3 p-3 bg-white/5 rounded-lg">
-            <div className="w-9 h-9 rounded-full bg-amber-500/20 flex items-center justify-center shrink-0">
-              <span className="text-amber-400 font-bold text-sm">{client.name.charAt(0)}</span>
+            <div className="w-9 h-9 rounded-full bg-orange-500/20 flex items-center justify-center shrink-0">
+              <span className="text-orange-400 font-bold text-sm">{client.name.charAt(0)}</span>
             </div>
             <div>
               <p className="text-sm font-medium text-foreground">{client.name}</p>
@@ -98,7 +98,7 @@ function PermissionsModal({
               <select
                 value={role}
                 onChange={e => setRole(e.target.value)}
-                className="w-full bg-muted border border-border rounded-md px-4 py-2.5 text-sm text-foreground focus:outline-none focus:border-amber-500/50 appearance-none pr-9"
+                className="w-full bg-muted border border-border rounded-md px-4 py-2.5 text-sm text-foreground focus:outline-none focus:border-orange-500/50 appearance-none pr-9"
               >
                 <option value="student">Aluno (B2C)</option>
                 <option value="company">Empresa (B2B)</option>
@@ -119,7 +119,7 @@ function PermissionsModal({
                     className={cn(
                       "flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition-colors select-none",
                       selected.includes(sec.key)
-                        ? "border-amber-500/40 bg-amber-500/5 text-amber-400"
+                        ? "border-orange-500/40 bg-orange-500/5 text-orange-400"
                         : "border-border bg-card text-foreground hover:border-white/20"
                     )}
                   >
@@ -127,7 +127,7 @@ function PermissionsModal({
                       type="checkbox"
                       checked={selected.includes(sec.key)}
                       onChange={() => toggle(sec.key)}
-                      className="accent-amber-500 w-4 h-4 rounded"
+                      className="accent-orange-500 w-4 h-4 rounded"
                     />
                     <span className="text-sm">{sec.label}</span>
                   </label>
@@ -153,7 +153,7 @@ function PermissionsModal({
           <button
             onClick={handleSave}
             disabled={loading}
-            className="px-5 py-2 bg-amber-500 hover:bg-amber-400 disabled:opacity-60 text-[#090D18] text-sm font-semibold rounded-md transition-colors"
+            className="px-5 py-2 bg-orange-500 hover:bg-orange-400 disabled:opacity-60 text-[#120E0A] text-sm font-semibold rounded-md transition-colors"
           >
             {loading ? "Salvando..." : "Salvar"}
           </button>
@@ -227,7 +227,7 @@ export function AdminClients() {
 
   const roleLabel = (role: string) => {
     if (role === "admin") return (
-      <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-amber-500/10 text-amber-400 text-xs font-medium">
+      <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-orange-500/10 text-orange-400 text-xs font-medium">
         <Shield size={11} /> Admin
       </span>
     );
@@ -266,7 +266,7 @@ export function AdminClients() {
             onChange={e => setSearch(e.target.value)}
             type="text"
             placeholder="Buscar por nome, email ou empresa..."
-            className="w-full bg-background border border-border rounded-md pl-9 pr-4 py-2 text-sm text-foreground focus:outline-none focus:border-amber-500/50"
+            className="w-full bg-background border border-border rounded-md pl-9 pr-4 py-2 text-sm text-foreground focus:outline-none focus:border-orange-500/50"
           />
         </div>
         <div className="relative">
@@ -274,7 +274,7 @@ export function AdminClients() {
           <select
             value={roleFilter}
             onChange={e => setRoleFilter(e.target.value)}
-            className="bg-background border border-border rounded-md pl-9 pr-4 py-2 text-sm text-foreground focus:outline-none focus:border-amber-500/50 appearance-none"
+            className="bg-background border border-border rounded-md pl-9 pr-4 py-2 text-sm text-foreground focus:outline-none focus:border-orange-500/50 appearance-none"
           >
             <option value="all">Todos os tipos</option>
             <option value="student">Alunos</option>
@@ -288,7 +288,7 @@ export function AdminClients() {
       </div>
 
       {/* Table */}
-      <div className="bg-[#0D1420] border border-border rounded-lg overflow-hidden">
+      <div className="bg-[#16110C] border border-border rounded-lg overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left">
             <thead className="bg-white/5 text-muted-foreground font-mono text-xs uppercase">
@@ -310,8 +310,8 @@ export function AdminClients() {
                   <tr key={client.id} className="hover:bg-white/5 transition-colors group">
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded bg-gradient-to-br from-amber-500/20 to-orange-500/20 flex items-center justify-center shrink-0">
-                          <span className="text-amber-500 font-medium text-xs">{client.name.charAt(0)}</span>
+                        <div className="w-8 h-8 rounded bg-gradient-to-br from-orange-500/20 to-orange-500/20 flex items-center justify-center shrink-0">
+                          <span className="text-orange-500 font-medium text-xs">{client.name.charAt(0)}</span>
                         </div>
                         <div>
                           <div className="font-medium text-foreground">{client.name}</div>
@@ -332,7 +332,7 @@ export function AdminClients() {
                         <button
                           onClick={() => setEditingClient(client)}
                           title="Gerenciar permissões"
-                          className="p-1.5 text-muted-foreground hover:text-amber-400 transition-colors"
+                          className="p-1.5 text-muted-foreground hover:text-orange-400 transition-colors"
                         >
                           <Settings2 size={15} />
                         </button>
@@ -346,7 +346,7 @@ export function AdminClients() {
                           <button
                             onClick={() => handleResetPassword(client.id)}
                             title="Resetar Senha"
-                            className="p-1.5 text-muted-foreground hover:text-amber-400 transition-colors"
+                            className="p-1.5 text-muted-foreground hover:text-orange-400 transition-colors"
                           >
                             <Key size={15} />
                           </button>

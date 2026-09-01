@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
+import { secureHeaders } from 'hono/secure-headers';
 import { authRoutes } from './routes/auth.js';
 import { userRoutes } from './routes/users.js';
 import { courseRoutes } from './routes/courses.js';
@@ -22,7 +23,25 @@ export type Bindings = {
 const app = new Hono<{ Bindings: Bindings }>();
 
 // Global Middlewares
-app.use('*', cors({ origin: '*' }));
+const ALLOWED_ORIGINS = [
+  'https://riscozero.pages.dev',
+  'https://riscoz.com.br',
+  'https://www.riscoz.com.br',
+  'http://localhost:5173',
+];
+// Cloudflare Pages preview deployments use a per-commit subdomain
+// (<hash>.riscozero.pages.dev) — matched separately since it's not a fixed string.
+const PAGES_PREVIEW_ORIGIN = /^https:\/\/[a-z0-9-]+\.riscozero\.pages\.dev$/;
+
+app.use('*', cors({
+  origin: (origin) => {
+    if (origin && (ALLOWED_ORIGINS.includes(origin) || PAGES_PREVIEW_ORIGIN.test(origin))) {
+      return origin;
+    }
+    return undefined;
+  },
+}));
+app.use('*', secureHeaders());
 
 // Routes
 app.route('/', authRoutes);
@@ -39,7 +58,7 @@ app.route('/', ecommerceRoutes);
 app.route('/', webhookRoutes);
 
 app.get('/health', (c) => {
-  return c.json({ status: 'ok', message: 'SafeTrain API is running on Cloudflare Workers (Hono)' });
+  return c.json({ status: 'ok', message: 'riscozero-api is running on Cloudflare Workers (Hono)' });
 });
 
 export default app;

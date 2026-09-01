@@ -70,7 +70,7 @@ export function CertificateBuilder({ templateId, initialTemplate, onBack }: { te
     try {
       // Use apiFetch to get the raw response by using a custom function or raw fetch with correct API_URL
       const token = localStorage.getItem('jwt_token');
-      const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3333';
+      const API_URL = import.meta.env.VITE_API_URL || 'https://riscozero-api.safetrain2026.workers.dev';
       const res = await fetch(`${API_URL}/admin/certificate-templates/preview`, {
         method: 'POST',
         headers: {
@@ -140,7 +140,7 @@ export function CertificateBuilder({ templateId, initialTemplate, onBack }: { te
           <button onClick={preview} disabled={previewing} className="flex items-center gap-2 px-4 py-2 bg-secondary text-secondary-foreground font-semibold text-sm rounded-md hover:bg-secondary/80">
             <Eye size={16} /> {previewing ? 'Carregando...' : 'Ver Prévia'}
           </button>
-          <button onClick={save} disabled={saving} className="flex items-center gap-2 px-4 py-2 bg-amber-500 text-black font-semibold text-sm rounded-md hover:bg-amber-400">
+          <button onClick={save} disabled={saving} className="flex items-center gap-2 px-4 py-2 bg-orange-500 text-black font-semibold text-sm rounded-md hover:bg-orange-400">
             <Save size={16} /> {saving ? 'Salvando...' : 'Salvar Layout'}
           </button>
         </div>
@@ -168,13 +168,13 @@ export function CertificateBuilder({ templateId, initialTemplate, onBack }: { te
           <div>
             <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">Adicionar Elementos</h3>
             <div className="grid grid-cols-1 gap-2">
-              <button onClick={() => addElement('student_name')} className="text-left px-3 py-2 text-sm bg-background border border-border rounded hover:border-amber-500 transition-colors">+ Nome do Aluno</button>
-              <button onClick={() => addElement('course_name')} className="text-left px-3 py-2 text-sm bg-background border border-border rounded hover:border-amber-500 transition-colors">+ Nome do Curso</button>
-              <button onClick={() => addElement('issue_date')} className="text-left px-3 py-2 text-sm bg-background border border-border rounded hover:border-amber-500 transition-colors">+ Data de Emissão</button>
-              <button onClick={() => addElement('workload')} className="text-left px-3 py-2 text-sm bg-background border border-border rounded hover:border-amber-500 transition-colors">+ Carga Horária</button>
-              <button onClick={() => addElement('validation_code')} className="text-left px-3 py-2 text-sm bg-background border border-border rounded hover:border-amber-500 transition-colors">+ Código Validação</button>
-              <button onClick={() => addElement('qr_code')} className="text-left px-3 py-2 text-sm bg-background border border-border rounded hover:border-amber-500 transition-colors">+ QR Code</button>
-              <button onClick={() => addElement('static_text')} className="text-left px-3 py-2 text-sm bg-background border border-border rounded hover:border-amber-500 transition-colors">+ Texto Fixo</button>
+              <button onClick={() => addElement('student_name')} className="text-left px-3 py-2 text-sm bg-background border border-border rounded hover:border-orange-500 transition-colors">+ Nome do Aluno</button>
+              <button onClick={() => addElement('course_name')} className="text-left px-3 py-2 text-sm bg-background border border-border rounded hover:border-orange-500 transition-colors">+ Nome do Curso</button>
+              <button onClick={() => addElement('issue_date')} className="text-left px-3 py-2 text-sm bg-background border border-border rounded hover:border-orange-500 transition-colors">+ Data de Emissão</button>
+              <button onClick={() => addElement('workload')} className="text-left px-3 py-2 text-sm bg-background border border-border rounded hover:border-orange-500 transition-colors">+ Carga Horária</button>
+              <button onClick={() => addElement('validation_code')} className="text-left px-3 py-2 text-sm bg-background border border-border rounded hover:border-orange-500 transition-colors">+ Código Validação</button>
+              <button onClick={() => addElement('qr_code')} className="text-left px-3 py-2 text-sm bg-background border border-border rounded hover:border-orange-500 transition-colors">+ QR Code</button>
+              <button onClick={() => addElement('static_text')} className="text-left px-3 py-2 text-sm bg-background border border-border rounded hover:border-orange-500 transition-colors">+ Texto Fixo</button>
             </div>
           </div>
 

@@ -96,7 +96,7 @@ export function AdminPlans() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Ex: Plano Ouro (100 Vouchers)"
-              className="w-full bg-muted border border-border rounded-md px-3 py-2 text-sm text-foreground focus:outline-none focus:border-amber-500/50"
+              className="w-full bg-muted border border-border rounded-md px-3 py-2 text-sm text-foreground focus:outline-none focus:border-orange-500/50"
             />
           </div>
           <div>
@@ -106,7 +106,7 @@ export function AdminPlans() {
               value={price}
               onChange={(e) => setPrice(e.target.value)}
               placeholder="0.00"
-              className="w-full bg-muted border border-border rounded-md px-3 py-2 text-sm text-foreground focus:outline-none focus:border-amber-500/50"
+              className="w-full bg-muted border border-border rounded-md px-3 py-2 text-sm text-foreground focus:outline-none focus:border-orange-500/50"
             />
           </div>
           <div>
@@ -116,7 +116,7 @@ export function AdminPlans() {
               value={voucherCount}
               onChange={(e) => setVoucherCount(e.target.value)}
               placeholder="Ex: 50"
-              className="w-full bg-muted border border-border rounded-md px-3 py-2 text-sm text-foreground focus:outline-none focus:border-amber-500/50"
+              className="w-full bg-muted border border-border rounded-md px-3 py-2 text-sm text-foreground focus:outline-none focus:border-orange-500/50"
             />
           </div>
         </div>
@@ -131,7 +131,7 @@ export function AdminPlans() {
           )}
           <button
             onClick={handleSave}
-            className="flex items-center gap-2 px-4 py-2 bg-amber-500 hover:bg-amber-400 text-[#090D18] text-sm font-semibold rounded-md transition-colors"
+            className="flex items-center gap-2 px-4 py-2 bg-orange-500 hover:bg-orange-400 text-[#120E0A] text-sm font-semibold rounded-md transition-colors"
           >
             {editingId ? "Salvar alterações" : <><Plus size={14} /> Adicionar plano</>}
           </button>
@@ -160,7 +160,7 @@ export function AdminPlans() {
             ) : plans.map((p) => (
               <tr key={p.id} className="border-b border-border last:border-0 hover:bg-white/[0.02] transition-colors">
                 <td className="px-5 py-4 text-sm text-foreground font-medium">{p.name}</td>
-                <td className="px-5 py-4 text-sm text-amber-400 font-mono">R$ {p.price.toFixed(2)}</td>
+                <td className="px-5 py-4 text-sm text-orange-400 font-mono">R$ {p.price.toFixed(2)}</td>
                 <td className="px-5 py-4 text-sm text-muted-foreground">{p.voucherCount}</td>
                 <td className="px-5 py-4">
                   <div className="flex items-center gap-2">

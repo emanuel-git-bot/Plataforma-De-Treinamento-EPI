@@ -6,7 +6,7 @@ const CONFIG_SECTIONS = [
   {
     title: "Plataforma",
     fields: [
-      { label: "NOME DA PLATAFORMA", value: "SafeTrain", mono: false },
+      { label: "NOME DA PLATAFORMA", value: "riscØ", mono: false },
       { label: "URL BASE", value: "https://safetrain.com.br", mono: true },
       { label: "E-MAIL DE SUPORTE", value: "suporte@safetrain.com.br", mono: true },
     ],
@@ -26,6 +26,7 @@ export function AdminSettings() {
   const [googleClientId, setGoogleClientId] = useState('');
   const [googleClientSecret, setGoogleClientSecret] = useState('');
   const [hasToken, setHasToken] = useState(false);
+  const [hasGoogleClientSecret, setHasGoogleClientSecret] = useState(false);
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
 
@@ -40,7 +41,7 @@ export function AdminSettings() {
         setActiveGateway(response.activeGateway || 'pagbank');
         setHasToken(response.hasToken);
         setGoogleClientId(response.googleClientId || '');
-        setGoogleClientSecret(response.googleClientSecret || '');
+        setHasGoogleClientSecret(response.hasGoogleClientSecret);
       }
     } catch (err) {
       console.error('Failed to load settings', err);
@@ -58,6 +59,7 @@ export function AdminSettings() {
       });
       setMessage('Configurações de pagamento salvas com sucesso!');
       setGatewayToken('');
+      setGoogleClientSecret('');
       fetchSettings();
     } catch (err) {
       console.error(err);
@@ -89,7 +91,7 @@ export function AdminSettings() {
                 <input
                   defaultValue={f.value}
                   className={cn(
-                    "w-full bg-muted border border-border rounded-md px-4 py-2.5 text-sm text-foreground focus:outline-none focus:border-amber-500/50",
+                    "w-full bg-muted border border-border rounded-md px-4 py-2.5 text-sm text-foreground focus:outline-none focus:border-orange-500/50",
                     f.mono && "font-mono"
                   )}
                 />
@@ -97,7 +99,7 @@ export function AdminSettings() {
             ))}
           </div>
           <div className="flex justify-end mt-5 pt-5 border-t border-border">
-            <button className="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-[#090D18] text-sm font-semibold rounded-md transition-colors">
+            <button className="px-4 py-2 bg-orange-500 hover:bg-orange-400 text-[#120E0A] text-sm font-semibold rounded-md transition-colors">
               Salvar
             </button>
           </div>
@@ -119,7 +121,7 @@ export function AdminSettings() {
             <div>
               <label className="text-xs font-mono text-muted-foreground block mb-1.5">GATEWAY DE PAGAMENTO</label>
               <select 
-                className="w-full bg-muted border border-border rounded-md px-4 py-2.5 text-sm text-foreground focus:outline-none focus:border-amber-500/50"
+                className="w-full bg-muted border border-border rounded-md px-4 py-2.5 text-sm text-foreground focus:outline-none focus:border-orange-500/50"
                 value={activeGateway}
                 onChange={(e) => setActiveGateway(e.target.value)}
               >
@@ -136,7 +138,7 @@ export function AdminSettings() {
                 placeholder={hasToken ? "******** (Token já configurado)" : "Insira o Access Token (ex: APP_USR-...)"}
                 value={gatewayToken}
                 onChange={(e) => setGatewayToken(e.target.value)}
-                className="w-full bg-muted border border-border rounded-md px-4 py-2.5 text-sm text-foreground font-mono focus:outline-none focus:border-amber-500/50"
+                className="w-full bg-muted border border-border rounded-md px-4 py-2.5 text-sm text-foreground font-mono focus:outline-none focus:border-orange-500/50"
               />
               <p className="text-xs text-muted-foreground mt-2">
                 Deixe em branco para manter o token atual. O token é armazenado de forma criptografada no banco de dados.
@@ -152,7 +154,7 @@ export function AdminSettings() {
                 placeholder="Ex: 123456789-abc...apps.googleusercontent.com"
                 value={googleClientId}
                 onChange={(e) => setGoogleClientId(e.target.value)}
-                className="w-full bg-muted border border-border rounded-md px-4 py-2.5 text-sm text-foreground font-mono focus:outline-none focus:border-amber-500/50"
+                className="w-full bg-muted border border-border rounded-md px-4 py-2.5 text-sm text-foreground font-mono focus:outline-none focus:border-orange-500/50"
               />
             </div>
             
@@ -160,10 +162,10 @@ export function AdminSettings() {
               <label className="text-xs font-mono text-muted-foreground block mb-1.5">GOOGLE CLIENT SECRET</label>
               <input
                 type="password"
-                placeholder="Opcional. Dependendo do fluxo, apenas o Client ID é necessário"
+                placeholder={hasGoogleClientSecret ? "******** (Client Secret já configurado)" : "Opcional. Dependendo do fluxo, apenas o Client ID é necessário"}
                 value={googleClientSecret}
                 onChange={(e) => setGoogleClientSecret(e.target.value)}
-                className="w-full bg-muted border border-border rounded-md px-4 py-2.5 text-sm text-foreground font-mono focus:outline-none focus:border-amber-500/50"
+                className="w-full bg-muted border border-border rounded-md px-4 py-2.5 text-sm text-foreground font-mono focus:outline-none focus:border-orange-500/50"
               />
             </div>
 
@@ -172,7 +174,7 @@ export function AdminSettings() {
             <button 
               type="submit" 
               disabled={loading}
-              className="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-[#090D18] text-sm font-semibold rounded-md transition-colors disabled:opacity-60"
+              className="px-4 py-2 bg-orange-500 hover:bg-orange-400 text-[#120E0A] text-sm font-semibold rounded-md transition-colors disabled:opacity-60"
             >
               {loading ? 'Salvando...' : 'Salvar Pagamento'}
             </button>

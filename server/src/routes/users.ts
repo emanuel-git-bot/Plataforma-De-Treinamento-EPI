@@ -79,6 +79,9 @@ userRoutes.post('/users/me/password', authenticate, async (c) => {
   if (!currentPassword || !newPassword) {
     return c.json({ error: 'Senha atual e nova senha são obrigatórias' }, 400);
   }
+  if (newPassword.length < 8) {
+    return c.json({ error: 'A nova senha precisa ter no mínimo 8 caracteres' }, 400);
+  }
 
   const user = await prisma.user.findUnique({ where: { id: jwtUser.id } });
   if (!user) return c.json({ error: 'User not found' }, 404);

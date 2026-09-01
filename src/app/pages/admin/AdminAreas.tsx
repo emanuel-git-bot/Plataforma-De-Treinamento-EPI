@@ -81,21 +81,21 @@ export function AdminAreas() {
             setFormData({ name: "", description: "" });
             setIsFormOpen(true);
           }}
-          className="flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-[#090D18] font-medium px-4 py-2 rounded-md transition-colors"
+          className="flex items-center gap-2 bg-orange-500 hover:bg-orange-400 text-[#120E0A] font-medium px-4 py-2 rounded-md transition-colors"
         >
           <Plus size={16} /> Nova Área
         </button>
       </div>
 
       {isFormOpen && (
-        <form onSubmit={handleSubmit} className="bg-[#0D1420] border border-border rounded-lg p-6 space-y-4">
+        <form onSubmit={handleSubmit} className="bg-[#16110C] border border-border rounded-lg p-6 space-y-4">
           <div>
             <label className="text-xs font-mono text-muted-foreground block mb-1.5">NOME</label>
             <input
               required
               value={formData.name}
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-              className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm text-foreground focus:outline-none focus:border-amber-500/50"
+              className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm text-foreground focus:outline-none focus:border-orange-500/50"
             />
           </div>
           <div>
@@ -103,7 +103,7 @@ export function AdminAreas() {
             <textarea
               value={formData.description}
               onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-              className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm text-foreground focus:outline-none focus:border-amber-500/50 h-20"
+              className="w-full bg-background border border-border rounded-md px-3 py-2 text-sm text-foreground focus:outline-none focus:border-orange-500/50 h-20"
             />
           </div>
           <div className="flex justify-end gap-3 pt-2">
@@ -116,7 +116,7 @@ export function AdminAreas() {
             </button>
             <button
               type="submit"
-              className="px-4 py-2 text-sm font-medium bg-amber-500 hover:bg-amber-400 text-[#090D18] rounded-md transition-colors"
+              className="px-4 py-2 text-sm font-medium bg-orange-500 hover:bg-orange-400 text-[#120E0A] rounded-md transition-colors"
             >
               Salvar
             </button>
@@ -124,7 +124,7 @@ export function AdminAreas() {
         </form>
       )}
 
-      <div className="bg-[#0D1420] border border-border rounded-lg overflow-hidden">
+      <div className="bg-[#16110C] border border-border rounded-lg overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-sm text-left">
             <thead className="bg-white/5 text-muted-foreground font-mono text-xs uppercase">
@@ -144,8 +144,8 @@ export function AdminAreas() {
                   <tr key={area.id} className="hover:bg-white/5 transition-colors group">
                     <td className="px-6 py-4">
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded bg-gradient-to-br from-amber-500/20 to-orange-500/20 flex items-center justify-center shrink-0">
-                          <Layers className="text-amber-500" size={14} />
+                        <div className="w-8 h-8 rounded bg-gradient-to-br from-orange-500/20 to-orange-500/20 flex items-center justify-center shrink-0">
+                          <Layers className="text-orange-500" size={14} />
                         </div>
                         <span className="font-medium text-foreground">{area.name}</span>
                       </div>
@@ -158,7 +158,7 @@ export function AdminAreas() {
                           setFormData({ name: area.name, description: area.description || "" });
                           setIsFormOpen(true);
                         }}
-                        className="p-1.5 text-muted-foreground hover:text-amber-400 transition-colors"
+                        className="p-1.5 text-muted-foreground hover:text-orange-400 transition-colors"
                       >
                         <Pencil size={15} />
                       </button>

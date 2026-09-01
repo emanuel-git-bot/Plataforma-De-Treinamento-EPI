@@ -88,12 +88,12 @@ export function AdminCertificateTemplates() {
                 onChange={(e) => setNewTemplateName(e.target.value)} 
                 placeholder="Ex: Fundo Escuro Premium"
                 autoFocus
-                className="w-full bg-muted border border-border rounded-md px-3 py-2 text-sm text-foreground focus:outline-none focus:border-amber-500/50"
+                className="w-full bg-muted border border-border rounded-md px-3 py-2 text-sm text-foreground focus:outline-none focus:border-orange-500/50"
               />
             </div>
             <div className="flex justify-end gap-3">
               <button onClick={() => setShowPrompt(false)} className="px-4 py-2 text-sm text-muted-foreground hover:text-foreground">Cancelar</button>
-              <button onClick={handleCreate} disabled={!newTemplateName.trim()} className="px-4 py-2 text-sm bg-amber-500 text-black font-semibold rounded-md hover:bg-amber-400 disabled:opacity-50">Criar</button>
+              <button onClick={handleCreate} disabled={!newTemplateName.trim()} className="px-4 py-2 text-sm bg-orange-500 text-black font-semibold rounded-md hover:bg-orange-400 disabled:opacity-50">Criar</button>
             </div>
           </div>
         </div>
@@ -104,7 +104,7 @@ export function AdminCertificateTemplates() {
           <h2 className="font-['Barlow_Condensed'] text-3xl font-bold text-foreground mb-1">Templates de Certificado</h2>
           <p className="text-muted-foreground text-sm">Crie e edite os modelos visuais dos certificados gerados para os alunos.</p>
         </div>
-        <button onClick={() => setShowPrompt(true)} className="flex items-center gap-2 px-4 py-2 bg-amber-500 text-black font-semibold text-sm rounded-md hover:bg-amber-400 transition-colors">
+        <button onClick={() => setShowPrompt(true)} className="flex items-center gap-2 px-4 py-2 bg-orange-500 text-black font-semibold text-sm rounded-md hover:bg-orange-400 transition-colors">
           + Criar Novo Template
         </button>
       </div>
@@ -127,7 +127,7 @@ export function AdminCertificateTemplates() {
               </button>
               <button
                 onClick={() => setEditingTemplateId(t.id)}
-                className="px-3 py-1.5 text-xs bg-amber-500/10 text-amber-500 rounded hover:bg-amber-500/20 transition-colors"
+                className="px-3 py-1.5 text-xs bg-orange-500/10 text-orange-500 rounded hover:bg-orange-500/20 transition-colors"
               >
                 Editar Layout
               </button>

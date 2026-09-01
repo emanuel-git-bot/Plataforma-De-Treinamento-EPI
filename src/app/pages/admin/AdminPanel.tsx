@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import {
-  Shield, LayoutDashboard, BookOpen, BadgeCheck, GraduationCap,
+  LayoutDashboard, BookOpen, BadgeCheck, GraduationCap,
   LineChart, Settings, Globe, LogOut, Bell, PanelLeftClose, PanelLeftOpen, Layers, Image
 } from "lucide-react";
 import { cn } from "../../lib/utils";
 import { UserAvatar } from "../../components/ui/UserAvatar";
+import { BrandMark, BrandWordmark } from "../../components/ui/BrandMark";
 import { AdminDashboard } from "./AdminDashboard";
 import { AdminCourses } from "./AdminCourses";
 import { AdminCourseEditor } from "./AdminCourseEditor";
@@ -82,7 +83,7 @@ export function AdminPanel({
       {/* Sidebar */}
       <aside
         className={cn(
-          "flex flex-col bg-[#0D1420] border-r border-border transition-all duration-300 shrink-0",
+          "flex flex-col bg-[#16110C] border-r border-border transition-all duration-300 shrink-0",
           collapsed ? "w-16" : "w-56"
         )}
       >
@@ -93,13 +94,9 @@ export function AdminPanel({
             collapsed && "justify-center px-2"
           )}
         >
-          <div className="w-7 h-7 bg-amber-400 rounded flex items-center justify-center shrink-0">
-            <Shield size={14} className="text-[#090D18]" />
-          </div>
+          <BrandMark size="sm" />
           {!collapsed && (
-            <span className="font-['Barlow_Condensed'] text-lg font-bold text-foreground">
-              SafeTrain
-            </span>
+            <BrandWordmark className="text-lg text-foreground" />
           )}
         </div>
 
@@ -113,7 +110,7 @@ export function AdminPanel({
               className={cn(
                 "w-full flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all text-sm font-medium",
                 section === item.id
-                  ? "bg-amber-500/10 text-amber-400"
+                  ? "bg-orange-500/10 text-orange-400"
                   : "text-muted-foreground hover:text-foreground hover:bg-white/5",
                 collapsed && "justify-center px-2"
               )}
@@ -154,7 +151,7 @@ export function AdminPanel({
       {/* Main content */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top bar */}
-        <header className="h-14 bg-[#0D1420] border-b border-border flex items-center gap-4 px-6 shrink-0">
+        <header className="h-14 bg-[#16110C] border-b border-border flex items-center gap-4 px-6 shrink-0">
           <button
             onClick={() => setCollapsed(!collapsed)}
             className="text-muted-foreground hover:text-foreground transition-colors"
@@ -170,12 +167,12 @@ export function AdminPanel({
           <div className="flex items-center gap-3">
             <button className="relative text-muted-foreground hover:text-foreground transition-colors">
               <Bell size={16} />
-              <span className="absolute -top-1 -right-1 w-2 h-2 bg-amber-400 rounded-full" />
+              <span className="absolute -top-1 -right-1 w-2 h-2 bg-orange-400 rounded-full" />
             </button>
             <div className="flex items-center gap-2">
-              <UserAvatar name="Rafael Souza" size="sm" />
+              <UserAvatar name={user?.name || "Admin"} size="sm" />
               <div className="hidden sm:block">
-                <p className="text-xs font-medium text-foreground leading-none">Rafael Souza</p>
+                <p className="text-xs font-medium text-foreground leading-none">{user?.name || "Admin"}</p>
                 <p className="text-xs text-muted-foreground">Administrador</p>
               </div>
             </div>

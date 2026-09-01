@@ -23,15 +23,16 @@ paymentRoutes.post('/payments/checkout', authenticate, async (c) => {
   if (!paymentMethod) {
     return c.json({ error: 'Método de pagamento é obrigatório' }, 400);
   }
+  if (!Number.isInteger(courseId)) return c.json({ error: 'Course not found' }, 404);
 
   const course = await prisma.course.findUnique({ where: { id: courseId } });
   if (!course) return c.json({ error: 'Course not found' }, 404);
 
   if (course.price === 0) {
-     await prisma.enrollment.create({
+     const freeEnrollment = await prisma.enrollment.create({
        data: { userId: jwtUser.id, courseId: course.id, status: 'in_progress', progress: 0 }
      });
-     return c.json({ success: true, paymentStatus: 'paid' });
+     return c.json({ success: true, paymentStatus: 'paid', enrollmentId: freeEnrollment.id });
   }
 
   const order = await prisma.order.create({
@@ -75,16 +76,19 @@ paymentRoutes.post('/payments/checkout', authenticate, async (c) => {
     }
   });
 
+  let newEnrollmentId: number | undefined;
   if (paymentResponse.status === 'paid') {
-    await prisma.enrollment.create({
+    const enrollment = await prisma.enrollment.create({
       data: { userId: jwtUser.id, courseId: course.id, status: 'in_progress', progress: 0 }
     });
+    newEnrollmentId = enrollment.id;
     console.log(`[NF-e Trigger] Emitindo Nota Fiscal B2C para o pedido ${order.id}...`);
   }
 
-  return c.json({ 
-    success: true, 
-    orderId: order.id, 
+  return c.json({
+    success: true,
+    orderId: order.id,
+    enrollmentId: newEnrollmentId,
     paymentStatus: paymentResponse.status,
     paymentUrl: paymentResponse.paymentUrl,
     qrCodeUrl: paymentResponse.qrCodeUrl
